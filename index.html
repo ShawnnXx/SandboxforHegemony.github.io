@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>霸业沙盘 V1.2.4 · 第四阶段 内政与随机事件</title>
+<title>霸业沙盘 V1.3.0 · 历史战略沙盘</title>
 
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
@@ -478,7 +478,7 @@ select:disabled { color:#b9aa8d !important; opacity:.78; }
 <body>
   <header>
     <div class="brand">
-      <span>霸业沙盘 · 三国群雄</span>
+      <span>霸业沙盘 · 历史战略沙盘</span>
       <span class="badge" id="headerBadge">剧本加载中</span>
     </div>
     <div class="stats-bar" id="statsBar"></div>
@@ -3639,7 +3639,7 @@ function buildBase(){
     ng.putImageData(im,0,0); g.fillStyle=g.createPattern(n,'repeat'); g.fillRect(0,0,WW,WH);
     g.restore();
   }
-  paintTerrain(g); paintBiomeDetails(g); paintTrees(g); paintLakes(g); paintWall(g);
+  paintTerrain(g); paintBiomeDetails(g); paintTrees(g); paintLakes(g); paintWall(g); paintFineCartography(g);
   // Multi-ring coast: deep shoreline, pale surf and fine ink edge.
   for(const [w,col] of [[30,'rgba(61,49,32,.22)'],[15,'rgba(244,225,183,.56)'],[4,'rgba(77,58,36,.72)']]){
     g.lineWidth=w; g.lineJoin='round'; g.strokeStyle=col; g.stroke(landMain); g.stroke(landIsleOutline); g.stroke(koreaCoastLine);
@@ -4413,6 +4413,59 @@ function paintWall(g){
     }
   }
   g.restore();
+}
+
+/* V1.3.0：精细地图纸感与地形等高纹理。全部离线程序生成，避免外部素材依赖。 */
+function paintFineCartography(g){
+  const rand=rng(20261209);
+  // Fine parchment grain tile: translucent fibres and tiny flecks, repeated only over land.
+  const tile=document.createElement('canvas'); tile.width=tile.height=256;
+  const t=tile.getContext('2d');
+  const img=t.createImageData(256,256);
+  for(let i=0;i<img.data.length;i+=4){
+    const v=rand()<.5?68:236;
+    img.data[i]=v; img.data[i+1]=v*.88; img.data[i+2]=v*.68; img.data[i+3]=Math.floor(rand()*12);
+  }
+  t.putImageData(img,0,0);
+  t.strokeStyle='rgba(101,77,47,.12)'; t.lineWidth=1;
+  for(let i=0;i<54;i++){
+    const x=rand()*256,y=rand()*256,len=3+rand()*19;
+    t.beginPath();t.moveTo(x,y);t.quadraticCurveTo(x+len*.45,y+(rand()-.5)*2,x+len,y+(rand()-.5)*3);t.stroke();
+  }
+  g.save(); g.globalAlpha=.78; g.fillStyle=g.createPattern(tile,'repeat'); g.fill(landMain); g.fill(landIsle); g.restore();
+
+  // Subtle ink contour rings around major uplands, clipped to land so ridges never spill into the sea.
+  const ranges=[
+    [86.5,40.0,4.8,2.0,6], [83.0,35.7,7.0,2.6,7], [92.0,30.0,8.0,3.5,7],
+    [98.0,29.7,4.4,2.6,5], [101.8,33.0,4.8,2.5,5], [121.8,44.0,2.2,3.1,5],
+    [127.2,42.0,1.4,2.2,4], [128.5,38.0,1.1,2.2,4]
+  ];
+  g.save(); g.globalAlpha=.62;
+  for(const lp of [landMain,landIsle]){
+    g.save();g.clip(lp);
+    for(const [lo,la,rx,ry,count] of ranges){
+      const q=GEO(lo,la);
+      for(let k=0;k<count;k++){
+        const scale=.44+k*.105;
+        g.beginPath();
+        g.ellipse(q[0]+Math.sin(k*1.7)*34,q[1]+Math.cos(k*1.1)*21,rx*KX*scale,ry*KY*scale,-.12+k*.018,0,Math.PI*2);
+        g.strokeStyle=k%2?'rgba(82,74,58,.075)':'rgba(244,229,194,.14)';
+        g.lineWidth=1.1+(k%3)*.35;g.stroke();
+      }
+    }
+    // Fine field / valley strokes in the central plains and lower Yangtze.
+    for(const [lo,la,rx,ry,seed] of [[113.8,35.2,4.8,2.5,31],[118.0,31.0,4.5,2.6,42],[104.5,30.4,3.2,2.0,53]]){
+      const rr=rng(seed),q=GEO(lo,la);
+      for(let i=0;i<95;i++){
+        const x=q[0]+(rr()-.5)*rx*KX*1.9,y=q[1]+(rr()-.5)*ry*KY*1.9,w=7+rr()*25,h=2+rr()*5;
+        g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+w*.5,y-h,x+w,y+h*.2);
+        g.strokeStyle='rgba(94,105,65,.105)';g.lineWidth=.9;g.stroke();
+      }
+    }
+    g.restore();
+  }
+  g.restore();
+  window.phase5MapTextureReady=true;
 }
 resetCamera();
 })();
@@ -7836,7 +7889,7 @@ window.auditV122=function(){
 /* ===== V1.2.3 稳定与平衡 ===== */
 (function(){
 'use strict';
-const VERSION='V1.2.4';
+const VERSION='V1.2.7';
 const CFG={
   aiSustainRatio:1.10,   // AI 只有在「年收成 ≥ 年耗粮 × 1.10」时才继续征兵
   upkeepPerTroopYear:0.24,
@@ -8170,6 +8223,1143 @@ window.auditV124=function(){
   return out;
 };
 window.V124_CONFIG=CFG;
+})();
+</script>
+
+
+<style id="v125-diplomacy-style">
+.v125-card{margin:6px 0;padding:6px 8px;border:1px solid rgba(130,110,80,.5);border-radius:6px;background:rgba(30,24,18,.7);font-size:11.5px;line-height:1.45}
+.v125-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.v125-meta{color:#bfae93;font-size:10.5px;margin:2px 0 4px}
+.v125-meta b.up{color:#9be59b}.v125-meta b.down{color:#fca5a5}.v125-meta b.flat{color:#d6c9b4}
+.v125-btns{display:flex;flex-wrap:wrap;gap:4px}
+.v125-btns button{flex:1 1 30%;min-width:0;padding:4px 3px;font-size:11px;line-height:1.3}
+.v125-offers{margin:6px 0;padding:6px 8px;border:1px solid rgba(220,170,80,.7);border-radius:6px;background:rgba(60,44,20,.8);font-size:11.5px}
+.v125-offers h4{margin:0 0 4px;font-size:12px;color:#f3c98b}
+.v125-offer{margin:4px 0;padding-top:4px;border-top:1px dashed rgba(200,160,90,.4)}
+.v125-offer .v125-btns button{flex:1 1 45%}
+</style>
+<script id="v125-diplomacy">
+/* ===== V1.2.5 外交：好感与信誉、成功率、纳贡、质子、使节来访 ===== */
+(function(){
+'use strict';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const CFG={
+  allyCost:45,truceCost:25,truceMonths:6,failRefund:0.5,cooldownMonths:2,
+  tributeMonths:12,tributeBase:12,tributePerCity:2,demandBase:10,demandPerCity:2,tributeCap:40,
+  hostageMonths:24,hostageOpinion:30,hostageTrust:3,
+  trustDefault:60,breakAllyTrust:15,breakTruceTrust:8,breakAllyOpinion:50,breakTruceOpinion:30,
+  captureOpinion:20,captureAllyOpinion:8,
+  offerExpireMonths:3,offerCooldownMonths:8,maxOffers:2,
+  aiDiploChance:0.12,aiOfferChance:0.10,aiBreakChance:0.04,aiMaxAllies:1,aiTruceMonths:6
+};
+const isTribe=f=>typeof FACTIONS!=='undefined'&&!!(FACTIONS[f]&&FACTIONS[f].tribe);
+const P=()=>state.playerFaction;
+const key=(a,b)=>pairKey(a,b);
+const rel=(a,b)=>state.relations&&state.relations[key(a,b)];
+const label=f=>typeof getFactionLabel==='function'?getFactionLabel(f):f;
+const log=(t,f)=>{try{addLog(t,f||'gold');}catch(e){}};
+const sid=()=>`${state.scenario?.name}|${state.scenario?.year}|${state.playerFaction}`;
+const month=()=>((state.turn||1)-1)%12+1;
+
+function seed(d){
+  for(const [k,v] of Object.entries(state.scenario?.initialRelations||{})) if(v.status==='ally') d.opinion[k]=40;
+}
+function D(){
+  if(!state.scenario) return {opinion:{},trust:{},cd:{},pacts:[],hostages:[],offers:[],sid:''};
+  if(!state.diplo||state.diplo.sid!==sid()){
+    state.diplo={sid:sid(),opinion:{},trust:{},cd:{},pacts:[],hostages:[],offers:[],nextId:1};
+    seed(state.diplo);
+  }
+  const d=state.diplo;d.opinion=d.opinion||{};d.trust=d.trust||{};d.cd=d.cd||{};d.pacts=d.pacts||[];d.hostages=d.hostages||[];d.offers=d.offers||[];
+  return d;
+}
+const opinion=(a,b)=>D().opinion[key(a,b)]||0;
+function addOpinion(a,b,v){const d=D(),k=key(a,b);d.opinion[k]=clamp((d.opinion[k]||0)+v,-100,100);}
+const trust=f=>{const t=D().trust[f];return Number.isFinite(t)?t:CFG.trustDefault;};
+function addTrust(f,v){D().trust[f]=clamp(trust(f)+v,0,100);}
+
+function citiesOf(f){let n=0;for(const c of state.cities) if(c.owner===f&&c.kind==='city') n++;return n;}
+function strength(f){
+  let a=0,n=0;
+  for(const c of state.cities) if(c.owner===f){a+=Number(c.troops)||0;if(c.kind==='city')n++;}
+  for(const m of state.marches) if(m.owner===f) a+=Number(m.troops)||0;
+  return a+1500*n+1000;
+}
+const ratio=(a,b)=>strength(a)/strength(b);
+const lg=r=>clamp(Math.log2(r),-2,2);
+function realFactions(){return (state.scenario?.factions||[]).filter(f=>!isTribe(f)&&state.cities.some(c=>c.owner===f&&c.kind==='city'));}
+function commonEnemies(a,b){
+  let n=0;
+  for(const f of realFactions()){
+    if(f===a||f===b) continue;
+    const ra=rel(a,f),rb=rel(b,f);
+    if(ra&&rb&&ra.status==='war'&&rb.status==='war') n++;
+  }
+  return n;
+}
+function allyCount(f){let n=0;for(const g of realFactions()){if(g!==f){const r=rel(f,g);if(r&&r.status==='ally')n++;}}return n;}
+function pactOf(a,b){return D().pacts.find(p=>(p.payer===a&&p.receiver===b)||(p.payer===b&&p.receiver===a));}
+function hostageAt(target){return D().hostages.find(h=>h.to===target);}
+
+// ---- 成功率 ----
+function chances(p,t){
+  const r=ratio(p,t),op=opinion(p,t),hs=hostageAt(t)?1:0,st=rel(p,t)?.status||'war';
+  const tm=(state.morale&&state.morale[t])??75;
+  const out={};
+  out.truce=clamp(0.30+0.28*lg(r)+op/250+(tm<50?0.15:0)+0.15*hs,0.05,0.90);
+  let ally=0.05+op/100*0.55+Math.min(3,commonEnemies(p,t))*0.08+(trust(p)-CFG.trustDefault)/300+0.25*hs;
+  if(op<-10) ally=0.02;
+  if(st==='war') ally*=0.4;
+  out.ally=clamp(ally,0.02,0.85);
+  out.tribute=clamp(0.35+0.25*clamp(-lg(r),-1,2)+op/300,0.05,0.90);                  // 我方向 t 纳贡
+  out.demand=clamp(0.15+0.30*clamp(lg(r),-1,2)-op/400+(tm<50?0.10:0),0.03,0.80);     // 我方向 t 索贡
+  out.ratio=r;out.opinion=op;
+  return out;
+}
+window.getDiploChances=chances;
+
+function tributeAmount(payer,demand){
+  const b=demand?CFG.demandBase:CFG.tributeBase,pc=demand?CFG.demandPerCity:CFG.tributePerCity;
+  return Math.min(CFG.tributeCap,b+pc*citiesOf(payer));
+}
+
+// ---- 关系变更 ----
+function setStatus(a,b,status,truceLeft){const r=rel(a,b);if(!r)return;r.status=status;r.truceLeft=truceLeft||0;}
+function makeTruce(a,b,months){setStatus(a,b,'truce',months*10);addOpinion(a,b,3);}
+function makeAlly(a,b){setStatus(a,b,'ally',0);addOpinion(a,b,10);}
+function addPact(payer,receiver,amount){
+  const d=D();d.pacts=d.pacts.filter(p=>!((p.payer===payer&&p.receiver===receiver)||(p.payer===receiver&&p.receiver===payer)));
+  d.pacts.push({payer,receiver,amount,left:CFG.tributeMonths});
+  const r=rel(payer,receiver);if(r&&r.status!=='ally'){r.status='truce';r.truceLeft=Math.max(r.truceLeft||0,20);}
+}
+
+// ---- 玩家行动 ----
+function actAllowed(f,act){
+  if(!state.scenario||state.phase!=='player'||state.gameOver) return '本回合不能进行外交';
+  if(f===P()||isTribe(f)) return '该势力不适用';
+  if(act!=='hostage'&&act!=='war'&&(D().cd[key(P(),f)]||0)>0) return `对方近期拒绝了我方（冷却 ${D().cd[key(P(),f)]} 个月）`;
+  return '';
+}
+function fail(f,cost,why){
+  const d=D();d.cd[key(P(),f)]=CFG.cooldownMonths;
+  const lost=Math.ceil(cost*(1-CFG.failRefund));
+  state.gold+=cost-lost;addOpinion(P(),f,-3);
+  log(`【${label(f)}】婉拒了我方的${why}（使节费用损失 ${lost} 军资）。`,'gold');
+}
+window.diploAct=function(f,act){
+  const bad=actAllowed(f,act);
+  if(bad&&act!=='war'){log(bad+'。','gold');return false;}
+  const c=chances(P(),f),r=rel(P(),f);if(!r) return false;
+  if(act==='war'){
+    if(typeof window.setDiplomacy==='function') window.setDiplomacy(f,'war');
+    return true;
+  }
+  if(act==='truce'){
+    if(r.status!=='war') return false;
+    if(state.gold<CFG.truceCost) return false;
+    state.gold-=CFG.truceCost;
+    if(Math.random()<c.truce){makeTruce(P(),f,CFG.truceMonths);addOpinion(P(),f,3);log(`【${label(f)}】接受停战，${CFG.truceMonths} 个月内互不交战（花费 ${CFG.truceCost} 军资）。`,'gold');}
+    else fail(f,CFG.truceCost,'停战请求');
+  }else if(act==='ally'){
+    if(r.status==='ally') return false;
+    if(state.gold<CFG.allyCost||(state.morale[P()]||75)<45) return false;
+    state.gold-=CFG.allyCost;
+    if(Math.random()<c.ally){makeAlly(P(),f);addTrust(P(),2);state.morale[P()]=clampMorale(state.morale[P()]+3);log(`【${label(f)}】接受盟约，双方缔结同盟（花费 ${CFG.allyCost} 军资）。`,'gold');}
+    else fail(f,CFG.allyCost,'结盟请求');
+  }else if(act==='tribute'){
+    if(r.status==='ally') return false;
+    const amt=tributeAmount(P(),false);
+    if(state.gold<amt*2) {log(`军资不足，无法承诺每月纳贡 ${amt}。`,'gold');return false;}
+    if(Math.random()<c.tribute){addPact(P(),f,amt);addOpinion(P(),f,5);log(`我方向【${label(f)}】称臣纳贡：每月 ${amt} 军资，为期 ${CFG.tributeMonths} 个月，期间不受其攻击。`,'gold');}
+    else fail(f,0,'纳贡请求');
+  }else if(act==='demand'){
+    if(r.status==='ally') return false;
+    const amt=tributeAmount(f,true);
+    if(Math.random()<c.demand){addPact(f,P(),amt);addOpinion(P(),f,-8);log(`【${label(f)}】屈服于我军兵威，同意每月纳贡 ${amt} 军资，为期 ${CFG.tributeMonths} 个月。`,'gold');}
+    else{D().cd[key(P(),f)]=CFG.cooldownMonths;addOpinion(P(),f,-6);log(`【${label(f)}】拒绝了我方的索贡要求。`,'gold');}
+  }else if(act==='hostage'){
+    if(hostageAt(f)) return false;
+    const g=pickHostage();
+    if(!g){log('没有合适的武将可以作为质子（需要至少两名在城中待命的非君主武将）。','gold');return false;}
+    const from=getCityById(g.cityId);
+    g.status='hostage';g.cityId=null;
+    D().hostages.push({gid:g.id,to:f,left:CFG.hostageMonths,home:from&&from.owner===P()?from.id:null});
+    addOpinion(P(),f,CFG.hostageOpinion);addTrust(P(),CFG.hostageTrust);
+    log(`我方遣【${g.name}】入【${label(f)}】为质子，为期 ${CFG.hostageMonths} 个月，双方好感大增。`,'gold');
+  }
+  if(typeof updateUI==='function') updateUI();
+  return true;
+};
+function pickHostage(){
+  const gens=getFactionIdleGenerals(P()).filter(g=>!g.isLord&&getCurrentLordId(P())!==g.id&&g.cityId);
+  if(gens.length<2) return null;
+  gens.sort((a,b)=>((a.lead||0)+(a.atkBonus||0)*50)-((b.lead||0)+(b.atkBonus||0)*50));
+  return gens[0];
+}
+function killHostage(h,why){
+  const g=getGeneralById(h.gid);
+  if(g){g.status='dead';g.faction='none';g.cityId=null;}
+  log(`质子${g?'【'+g.name+'】':''}${why}。`,'gold');
+}
+function returnHostage(h){
+  const g=getGeneralById(h.gid);if(!g) return;
+  let home=h.home&&getCityById(h.home);
+  if(!home||home.owner!==P()) home=state.cities.find(c=>c.owner===P()&&c.isCapital)||state.cities.find(c=>c.owner===P()&&c.kind==='city');
+  if(home){g.status='idle';g.cityId=home.id;log(`质子【${g.name}】平安归国，返回【${home.name}】。`,'gold');}
+  else{g.status='dead';g.faction='none';}
+}
+
+// 宣战/破盟：信誉与好感惩罚，质子被杀
+const oldSetDip=window.setDiplomacy;
+if(typeof oldSetDip==='function'){
+  window.setDiplomacy=function(f,a){
+    const r=rel(P(),f),prev=r&&r.status;
+    const out=oldSetDip.apply(this,arguments);
+    if(a==='war'&&r&&prev&&prev!=='war'&&r.status==='war'&&!isTribe(f)){
+      if(prev==='ally'){addTrust(P(),-CFG.breakAllyTrust);addOpinion(P(),f,-CFG.breakAllyOpinion);}
+      else{addTrust(P(),-CFG.breakTruceTrust);addOpinion(P(),f,-CFG.breakTruceOpinion);}
+      const p=pactOf(P(),f);if(p) D().pacts=D().pacts.filter(x=>x!==p);
+      const h=hostageAt(f);if(h){killHostage(h,'因我方背约而被处死');D().hostages=D().hostages.filter(x=>x!==h);}
+      log(`我方信誉受损（现 ${trust(P())}）。`,'gold');
+    }
+    return out;
+  };
+}
+
+// ---- 使节来访 ----
+function addOffer(from,kind,amount){
+  const d=D();
+  if(d.offers.length>=CFG.maxOffers||d.offers.some(o=>o.from===from)||(d.cd['o:'+from]||0)>0) return;
+  d.cd['o:'+from]=CFG.offerCooldownMonths;
+  d.offers.push({id:d.nextId++,from,kind,amount:amount||0,left:CFG.offerExpireMonths});
+  const txt=kind==='ally'?'提议结为同盟':kind==='truce'?'请求停战':`要求我方每月纳贡 ${amount} 军资`;
+  log(`【${label(from)}】遣使来访：${txt}。（见外交面板）`,from);
+}
+window.answerOfferV125=function(id,accept){
+  const d=D(),o=d.offers.find(x=>x.id===id);if(!o) return false;
+  d.offers=d.offers.filter(x=>x!==o);
+  const r=rel(P(),o.from);
+  if(!r){return false;}
+  if(accept){
+    if(o.kind==='ally'){makeAlly(P(),o.from);log(`我方接受【${label(o.from)}】的盟约，双方结为同盟。`,'gold');}
+    else if(o.kind==='truce'){makeTruce(P(),o.from,CFG.truceMonths);addOpinion(P(),o.from,5);log(`我方接受【${label(o.from)}】的停战请求。`,'gold');}
+    else{addPact(P(),o.from,o.amount);addOpinion(P(),o.from,-3);log(`我方同意向【${label(o.from)}】每月纳贡 ${o.amount} 军资，为期 ${CFG.tributeMonths} 个月。`,'gold');}
+  }else{
+    addOpinion(P(),o.from,o.kind==='tribute'?-10:-2);
+    log(`我方回绝了【${label(o.from)}】的${o.kind==='ally'?'盟约':o.kind==='truce'?'停战请求':'索贡'}。`,'gold');
+  }
+  if(typeof updateUI==='function') updateUI();
+  return true;
+};
+
+// ---- 每月推进 ----
+function monthly(){
+  if(!state.scenario) return;
+  const d=D();
+  // 冷却与使节过期
+  for(const k of Object.keys(d.cd)){d.cd[k]-=1;if(d.cd[k]<=0)delete d.cd[k];}
+  d.offers=d.offers.filter(o=>(o.left-=1)>0&&realFactions().includes(o.from));
+  // 好感漂移：同盟缓慢升温，其余缓慢回归
+  for(const k of Object.keys(d.opinion)){
+    const [a,b]=k.split('-'),r=state.relations[k];
+    if(r&&r.status==='ally') d.opinion[k]=Math.min(70,d.opinion[k]+1);
+    else if(r&&r.status==='truce'){d.opinion[k]=Math.min(40,d.opinion[k]+2);}
+    else if(d.opinion[k]>0&&Math.random()<0.5) d.opinion[k]-=1;
+    else if(d.opinion[k]<0&&Math.random()<0.5) d.opinion[k]+=1;
+  }
+  for(const f of Object.keys(d.trust)) if(d.trust[f]<CFG.trustDefault&&Math.random()<0.5) d.trust[f]+=1;
+  // 纳贡
+  for(const p of [...d.pacts]){
+    const alive=citiesOf(p.payer)>0&&citiesOf(p.receiver)>0;
+    const r=rel(p.payer,p.receiver);
+    if(!alive||!r||r.status==='war'){d.pacts=d.pacts.filter(x=>x!==p);continue;}
+    if(p.payer===P()){
+      if(state.gold>=p.amount){state.gold-=p.amount;}
+      else{log(`军资不足，无力向【${label(p.receiver)}】纳贡，对方撕毁和约，恢复交战！`,'gold');r.status='war';r.truceLeft=0;addOpinion(P(),p.receiver,-15);d.pacts=d.pacts.filter(x=>x!==p);continue;}
+    }else if(p.receiver===P()){state.gold+=p.amount;}
+    if(r.status==='truce') r.truceLeft=Math.max(r.truceLeft||0,20);
+    p.left-=1;
+    if(p.left<=0){
+      d.pacts=d.pacts.filter(x=>x!==p);
+      if(p.payer===P()||p.receiver===P()) log(`与【${label(p.payer===P()?p.receiver:p.payer)}】的纳贡协议期满，停战将在两个月内结束。`,'gold');
+    }
+  }
+  // 质子
+  for(const h of [...d.hostages]){
+    h.left-=1;
+    if(citiesOf(h.to)<=0){d.hostages=d.hostages.filter(x=>x!==h);returnHostage(h);continue;}
+    if(h.left<=0){d.hostages=d.hostages.filter(x=>x!==h);returnHostage(h);}
+  }
+  aiTick();
+}
+
+function aiTick(){
+  const d=D(),facs=realFactions().filter(f=>f!==P());
+  // AI 之间：停战 / 结盟 / 破盟
+  for(const f of facs){
+    if(Math.random()>CFG.aiDiploChance) continue;
+    const g=facs[Math.floor(Math.random()*facs.length)];
+    if(!g||g===f) continue;
+    const r=rel(f,g);if(!r) continue;
+    const rt=ratio(f,g),op=opinion(f,g);
+    if(r.status==='war'&&(rt<0.7||(state.morale[f]??75)<55)&&Math.random()<0.5){
+      makeTruce(f,g,CFG.aiTruceMonths);log(`天下消息：【${label(f)}】与【${label(g)}】议和停战。`,f);
+    }else if(r.status==='truce'&&op>=6&&commonEnemies(f,g)>=1&&allyCount(f)<CFG.aiMaxAllies&&allyCount(g)<CFG.aiMaxAllies&&Math.random()<0.5){
+      makeAlly(f,g);log(`天下消息：【${label(f)}】与【${label(g)}】结为同盟。`,f);
+    }else if(r.status==='war'&&op<-10&&Math.random()<0.1){
+      addOpinion(f,g,-2);
+    }
+  }
+  // 停战期间好感足够 → 转为同盟
+  for(const [k,r] of Object.entries(state.relations)){
+    if(r.status!=='truce') continue;
+    const [f,g]=k.split('-');
+    if(f===P()||g===P()||isTribe(f)||isTribe(g)) continue;
+    if(!facs.includes(f)||!facs.includes(g)) continue;
+    if(opinion(f,g)>=6&&commonEnemies(f,g)>=1&&allyCount(f)<CFG.aiMaxAllies&&allyCount(g)<CFG.aiMaxAllies&&Math.random()<0.30){
+      makeAlly(f,g);log(`天下消息：【${label(f)}】与【${label(g)}】结为同盟。`,f);
+    }
+  }
+  // 盟约破裂
+  for(const f of facs){
+    for(const g of realFactions()){
+      if(g===f) continue;
+      const r=rel(f,g);if(!r||r.status!=='ally') continue;
+      if(g===P()?false:g<f) continue;   // 每对只判一次
+      const dom=Math.max(ratio(f,g),ratio(g,f)),op=opinion(f,g);
+      if((op<0||dom>2.5)&&Math.random()<CFG.aiBreakChance){
+        r.status='war';r.truceLeft=0;addOpinion(f,g,-40);addTrust(f,-10);
+        log(`${g===P()?'':'天下消息：'}【${label(f)}】撕毁与【${label(g)}】的盟约，恢复交战！`,f);
+        const h=hostageAt(f);if(h&&g===P()){returnHostage(h);d.hostages=d.hostages.filter(x=>x!==h);}
+      }
+    }
+  }
+  // 向玩家遣使
+  const pcities=state.cities.filter(c=>c.owner===P()&&c.kind==='city');
+  for(const f of facs){
+    if(Math.random()>CFG.aiOfferChance) continue;
+    const border=pcities.some(c=>(state.adj[c.id]||[]).some(n=>{const x=getCityById(n);return x&&x.owner===f;}));
+    if(!border) continue;
+    const r=rel(f,P());if(!r) continue;
+    const rt=ratio(f,P()),op=opinion(f,P());
+    if(r.status==='war'&&rt>=1.5) addOffer(f,'tribute',tributeAmount(P(),false));
+    else if(r.status==='war'&&rt<0.8&&(state.morale[f]??75)<60) addOffer(f,'truce');
+    else if(r.status!=='ally'&&op>=20&&commonEnemies(f,P())>=1) addOffer(f,'ally');
+  }
+}
+const oldMonthly=window.p2Monthly;
+if(typeof oldMonthly==='function'){
+  window.p2Monthly=function(){
+    const r=oldMonthly.apply(this,arguments);
+    try{monthly();}catch(e){console.error('V1.2.5 diplomacy',e);}
+    return r;
+  };
+}
+
+// ---- 攻占城池影响好感 ----
+const oldSiege=window.p3Siege;
+if(typeof oldSiege==='function'){
+  window.p3Siege=function(){
+    const before=new Map(state.cities.map(c=>[c.id,c.owner]));
+    const r=oldSiege.apply(this,arguments);
+    try{
+      for(const c of state.cities){
+        const o=before.get(c.id);
+        if(o&&o!==c.owner&&o!=='neutral'&&c.owner!=='neutral'&&c.kind==='city'){
+          addOpinion(o,c.owner,-CFG.captureOpinion);
+          for(const g of realFactions()){const rr=rel(g,o);if(g!==o&&g!==c.owner&&rr&&rr.status==='ally') addOpinion(g,c.owner,-CFG.captureAllyOpinion);}
+        }
+      }
+    }catch(e){console.error('V1.2.5 capture',e);}
+    return r;
+  };
+}
+const oldInit=window.initGame;
+if(typeof oldInit==='function'){
+  window.initGame=function(){const r=oldInit.apply(this,arguments);state.diplo=null;D();return r;};
+}
+
+// ---- 界面 ----
+const pct=v=>Math.round(v*100)+'%';
+function opClass(v){return v>=15?'up':v<=-15?'down':'flat';}
+const oldBoxFn=window.updateDiplomacyBox;
+window.updateDiplomacyBox=function(){
+  const box=document.getElementById('diplomacyBox');
+  if(!box||!state.scenario) return;
+  const d=D(),others=state.scenario.factions.filter(f=>f!==P());
+  const canAct=state.phase==='player'&&!state.gameOver;
+  const parts=others.map(f=>{
+    const r=rel(P(),f)||{status:'war',truceLeft:0};
+    const pc=pactOf(P(),f),h=hostageAt(f);
+    return [f,r.status,Math.ceil(r.truceLeft||0),Math.round(opinion(P(),f)),d.cd[key(P(),f)]||0,pc?pc.payer+'>'+pc.amount+':'+pc.left:'',h?h.left:'',Math.round(state.morale[f]||75)].join(':');
+  });
+  const sig=[canAct,Math.round(state.gold),Math.round(state.morale[P()]||75),trust(P()),d.offers.map(o=>o.id+o.left).join(','),parts.join('|')].join('#');
+  if(box.dataset.sig===sig) return;
+  box.dataset.sig=sig;
+  let html='';
+  if(d.offers.length){
+    html+='<div class="v125-offers"><h4>🏮 使节来访</h4>';
+    for(const o of d.offers){
+      const txt=o.kind==='ally'?'提议结为同盟':o.kind==='truce'?'请求停战':`要求每月纳贡 ${o.amount} 军资（${CFG.tributeMonths} 个月）`;
+      html+=`<div class="v125-offer"><div><b style="color:${FACTIONS[o.from].badge}">${label(o.from)}</b> ${txt}（${o.left} 个月内答复）</div><div class="v125-btns"><button data-v125-offer="${o.id}" data-v125-ans="1" ${canAct?'':'disabled'}>接受</button><button data-v125-offer="${o.id}" data-v125-ans="0" ${canAct?'':'disabled'}>拒绝</button></div></div>`;
+    }
+    html+='</div>';
+  }
+  html+=`<div class="v125-meta" style="margin:2px 0 4px">我方信誉：<b class="${trust(P())>=60?'up':trust(P())<40?'down':'flat'}">${trust(P())}</b>（背约会降低，信誉越低越难结盟）</div>`;
+  for(const f of others){
+    const fi=FACTIONS[f],r=rel(P(),f)||{status:'war',truceLeft:0};
+    if(isTribe(f)){
+      const canAlly=r.status!=='ally'&&state.gold>=60,canTruce=r.status==='war'&&state.gold>=25,canWar=r.status!=='war';
+      const badge=r.status==='truce'?`<span class="diplo-status st-truce">停战 ${Math.ceil(r.truceLeft/10)}回合</span>`:r.status==='ally'?`<span class="diplo-status st-ally">同盟中</span>`:`<span class="diplo-status st-war">交战中</span>`;
+      html+=`<div class="v125-card"><div class="v125-head"><span style="color:${fi.badge}">${label(f)}</span>${badge}</div><div class="v125-btns"><button data-diplo-f="${f}" data-diplo-act="ally" ${canAlly&&canAct?'':'disabled'}>和亲(60金)</button><button data-diplo-f="${f}" data-diplo-act="truce" ${canTruce&&canAct?'':'disabled'}>纳贡(25金)</button><button data-diplo-f="${f}" data-diplo-act="war" ${canWar&&canAct?'':'disabled'}>宣战</button></div></div>`;
+      continue;
+    }
+    if(!state.cities.some(c=>c.owner===f&&c.kind==='city')) continue;
+    const c=chances(P(),f),op=Math.round(c.opinion),cd=d.cd[key(P(),f)]||0,pc=pactOf(P(),f),h=hostageAt(f);
+    const badge=r.status==='ally'?`<span class="diplo-status st-ally">同盟中</span>`:r.status==='truce'?`<span class="diplo-status st-truce">停战 ${Math.ceil(r.truceLeft/10)}月</span>`:`<span class="diplo-status st-war">交战中</span>`;
+    let meta=`好感 <b class="${opClass(op)}">${op>0?'+':''}${op}</b> · 兵势 ${c.ratio.toFixed(1)}×`;
+    if(pc) meta+=` · ${pc.payer===P()?'纳贡':'收贡'} ${pc.amount}/月（剩${pc.left}月）`;
+    if(h) meta+=` · 质子剩${h.left}月`;
+    if(cd) meta+=` · 冷却${cd}月`;
+    const base=canAct&&!cd;
+    const bAlly=r.status!=='ally'&&base&&state.gold>=CFG.allyCost&&(state.morale[P()]||75)>=45;
+    const bTruce=r.status==='war'&&base&&state.gold>=CFG.truceCost;
+    const bTrib=r.status!=='ally'&&base&&!pc&&state.gold>=tributeAmount(P(),false)*2;
+    const bDem=r.status!=='ally'&&base&&!pc&&c.ratio>=1.2;
+    const bHost=canAct&&!h&&getFactionIdleGenerals(P()).filter(g=>!g.isLord&&getCurrentLordId(P())!==g.id).length>=2;
+    const bWar=canAct&&r.status!=='war';
+    html+=`<div class="v125-card"><div class="v125-head"><span style="color:${fi.badge}">${label(f)}</span>${badge}</div><div class="v125-meta">${meta}</div><div class="v125-btns">`
+      +`<button data-v125="ally" data-f="${f}" ${bAlly?'':'disabled'}>结盟 ${pct(c.ally)}</button>`
+      +`<button data-v125="truce" data-f="${f}" ${bTruce?'':'disabled'}>停战 ${pct(c.truce)}</button>`
+      +`<button data-v125="tribute" data-f="${f}" ${bTrib?'':'disabled'}>纳贡 ${pct(c.tribute)}</button>`
+      +`<button data-v125="demand" data-f="${f}" ${bDem?'':'disabled'}>索贡 ${pct(c.demand)}</button>`
+      +`<button data-v125="hostage" data-f="${f}" ${bHost?'':'disabled'}>遣质子</button>`
+      +`<button data-v125="war" data-f="${f}" ${bWar?'':'disabled'}>${h?'宣战(杀质子)':'宣战'}</button>`
+      +`</div></div>`;
+  }
+  box.innerHTML=html||'<div style="font-size:12px;color:#94a3b8;">暂无其他势力。</div>';
+};
+const dbox=document.getElementById('diplomacyBox');
+if(dbox) dbox.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-v125]');
+  if(b){window.diploAct(b.dataset.f,b.dataset.v125);return;}
+  const o=e.target.closest('button[data-v125-offer]');
+  if(o) window.answerOfferV125(Number(o.dataset.v125Offer),o.dataset.v125Ans==='1');
+});
+
+window.auditV125=function(){
+  const d=D(),issues=[];
+  for(const h of d.hostages){const g=getGeneralById(h.gid);if(!g||g.status!=='hostage') issues.push(`质子 ${h.gid} 状态异常`);}
+  for(const p of d.pacts){const r=rel(p.payer,p.receiver);if(!r) issues.push(`纳贡关系缺失 ${p.payer}-${p.receiver}`);}
+  for(const [k,v] of Object.entries(d.opinion)) if(!Number.isFinite(v)) issues.push(`好感异常 ${k}`);
+  const rels={war:0,truce:0,ally:0};for(const r of Object.values(state.relations)) rels[r.status]=(rels[r.status]||0)+1;
+  return {issues,rels,pacts:d.pacts.length,hostages:d.hostages.length,offers:d.offers.length,trust:trust(P())};
+};
+window.V125_CONFIG=CFG;
+})();
+</script>
+
+
+<script id="v127-rebellion-and-grand-strategy">
+/* ===== V1.2.7：叛乱（不含寿命/君主死亡）与 AI 长期战略 ===== */
+(function(){
+'use strict';
+// Some 1.2.5 world-era patches add Korean factions to scenario data before their art/catalog
+// registry is available. Ensure every active historical faction has a safe display entry.
+Object.assign(FACTIONS,{
+  goguryeo:FACTIONS.goguryeo||{name:'高句丽',short:'句',color:'#7c3aed',badge:'#c4b5fd'},
+  baekje:FACTIONS.baekje||{name:'百济',short:'济',color:'#be185d',badge:'#f9a8d4'},
+  silla:FACTIONS.silla||{name:'新罗',short:'罗',color:'#a16207',badge:'#fde68a'},
+  gaya:FACTIONS.gaya||{name:'伽倻诸国',short:'伽',color:'#0f766e',badge:'#99f6e4'}
+});
+// 184年黄巾剧本：何进只保留中原核心，辽东、乐浪及长城外缘不再跨区归属何进。
+if(typeof SCENARIOS!=='undefined'){
+  const early=SCENARIOS.find(sc=>sc.id==='184'||sc.year===184);
+  if(early&&early.territory?.hejin){
+    const remove=['xiangping','dandong','pyongyang','lulong','shanhaiguan','xifengkou'];
+    early.territory.hejin=early.territory.hejin.filter(id=>!remove.includes(id));
+  }
+}
+const CFG={
+  rebellion:{
+    cooldownMonths:6,
+    successCooldownMonths:30,
+    maxActiveFactions:6,
+    maxRisk:0.16,
+    retainTroopRatio:0.72,
+    infrastructureAfter:0.68,
+    loyaltyAfter:48,
+    cityRecoveryMonths:6,
+    rebelFoodMonths:6
+  },
+  ai:{
+    minCitiesForExtraAttack:4,
+    extraAttacksPerFaction:1,
+    maxFieldArmies:5,
+    extraAttackFoodMonths:2.6,
+    reserveRatioCapital:0.58,
+    reserveRatioFrontier:0.46,
+    sendAvailableRatio:0.68,
+    attackThreshold:{easy:1.34,normal:1.17,hard:1.04},
+    surrenderStartTurn:36,
+    surrenderCheckEvery:12,
+    surrenderMaxCities:2,
+    surrenderBaseChance:0.06,
+    surrenderStrengthRatio:2.35,
+    surrenderMaxChance:0.48
+  }
+};
+const TT=['infantry','cavalry','archer'];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const P=()=>state.playerFaction;
+const isAliveFaction=f=>!!(state.scenario&&state.scenario.factions.includes(f));
+const factionArmy=f=>{
+  let n=0;
+  for(const c of (state.cities||[])) if(c.owner===f) n+=Number(c.troops)||0;
+  for(const m of (state.marches||[])) if(m.owner===f) n+=Number(m.troops)||0;
+  return n;
+};
+const factionCities=f=>(state.cities||[]).filter(c=>c.owner===f&&c.kind==='city');
+const label=f=>typeof getFactionLabel==='function'?getFactionLabel(f):(FACTIONS[f]?.name||f);
+function ensureMeta(){
+  if(!state.rebelFactionMeta||typeof state.rebelFactionMeta!=='object') state.rebelFactionMeta={};
+  for(const [id,m] of Object.entries(state.rebelFactionMeta)){
+    if(!m||!id.startsWith('rebel_')) continue;
+    if(!FACTIONS[id]){
+      FACTIONS[id]={name:m.name||'地方民变军',short:m.short||'叛',color:m.color||'#a65b35',
+        badge:m.badge||'#f0a36b',isRebel:true,tribe:false};
+    }else{
+      FACTIONS[id].isRebel=true;
+      FACTIONS[id].tribe=false;
+    }
+  }
+}
+function pair(a,b){return typeof pairKey==='function'?pairKey(a,b):[a,b].sort().join('-');}
+function ensureRebelRelations(id){
+  for(const f of (state.scenario?.factions||[])){
+    if(f===id) continue;
+    const k=pair(id,f);
+    state.relations[k]={status:'war',truceLeft:0};
+  }
+}
+function ensureRebelFaction(city){
+  ensureMeta();
+  const id='rebel_'+city.id;
+  if(!state.rebelFactionMeta[id]){
+    const colors=['#a74732','#9a5b28','#8f493f','#995f42','#7f4a36','#a35b36'];
+    const idx=Math.abs(String(city.id).split('').reduce((n,ch)=>n*31+ch.charCodeAt(0),7))%colors.length;
+    const name=(city.province?city.province+'·':'')+city.name+'民变军';
+    state.rebelFactionMeta[id]={name,short:'叛',color:colors[idx],badge:'#f2ad72',cityId:city.id,createdTurn:state.turn||1};
+  }
+  ensureMeta();
+  if(!state.scenario.factions.includes(id)) state.scenario.factions.push(id);
+  if(!state.scenario.territory) state.scenario.territory={};
+  if(!state.scenario.territory[id]) state.scenario.territory[id]=[];
+  if(!state.scenario.territory[id].includes(city.id)) state.scenario.territory[id].push(city.id);
+  if(!state.scenario.capitals) state.scenario.capitals={};
+  state.scenario.capitals[id]=city.id;
+  state.morale[id]=Math.max(35,Number(state.morale[id])||48);
+  if(!state.food) state.food={};
+  const troops=Math.max(0,Number(city.troops)||0);
+  state.food[id]=Math.max(Number(state.food[id])||0,Math.floor(troops*0.02*CFG.rebellion.rebelFoodMonths));
+  ensureRebelRelations(id);
+  return id;
+}
+function cleanDefeatedRebels(){
+  if(!state.scenario) return;
+  ensureMeta();
+  for(const id of [...Object.keys(state.rebelFactionMeta)]){
+    if((state.cities||[]).some(c=>c.owner===id)) continue;
+    state.scenario.factions=state.scenario.factions.filter(f=>f!==id);
+    if(state.scenario.territory) delete state.scenario.territory[id];
+    if(state.scenario.capitals) delete state.scenario.capitals[id];
+    delete state.food?.[id];
+    delete state.morale?.[id];
+    if(state.diplo){
+      if(Array.isArray(state.diplo.pacts)) state.diplo.pacts=state.diplo.pacts.filter(x=>x.payer!==id&&x.receiver!==id);
+      if(Array.isArray(state.diplo.hostages)) state.diplo.hostages=state.diplo.hostages.filter(x=>x.to!==id);
+      if(Array.isArray(state.diplo.offers)) state.diplo.offers=state.diplo.offers.filter(x=>x.from!==id);
+      for(const key of Object.keys(state.diplo.opinion||{})) if(key.split('-').includes(id)) delete state.diplo.opinion[key];
+      for(const key of Object.keys(state.diplo.cd||{})) if(key.split('-').includes(id)) delete state.diplo.cd[key];
+    }
+    for(const key of Object.keys(state.relations||{})) if(key.split('-').includes(id)) delete state.relations[key];
+    // Retain FACTIONS metadata so historical log entries remain readable.
+    delete state.rebelFactionMeta[id];
+  }
+}
+function rebellionRisk(city,loyaltyOverride){
+  if(!city||city.kind!=='city'||city.owner==='neutral'||FACTIONS[city.owner]?.isRebel) return 0;
+  const loyalty=clamp(Number.isFinite(loyaltyOverride)?loyaltyOverride:(Number(city.loyalty)||0),0,100);
+  let risk=0;
+  if(loyalty<10) risk=0.055+(10-loyalty)*0.006;
+  else if(loyalty<18) risk=0.015+(18-loyalty)*0.0045;
+  else if(loyalty<25&&(city.event||Number(city.infrastructure??1)<0.55)) risk=0.008+(25-loyalty)*0.0016;
+  else return 0;
+  if(city.event&&city.event.type!=='boom') risk+=0.018;
+  if(Number(city.infrastructure??1)<0.45) risk+=0.012;
+  if((Number(state.morale?.[city.owner])||75)<40) risk+=0.012;
+  if(city.isCapital) risk*=0.48;
+  return clamp(risk,0,CFG.rebellion.maxRisk);
+}
+function startRebellion(city,forced=false){
+  if(!city||city.owner==='neutral'||city.kind!=='city'||FACTIONS[city.owner]?.isRebel) return false;
+  const active=Object.keys(state.rebelFactionMeta||{}).filter(id=>(state.cities||[]).some(c=>c.owner===id)).length;
+  if(active>=CFG.rebellion.maxActiveFactions&&!forced) return false;
+  const oldOwner=city.owner;
+  const oldName=label(oldOwner);
+  const id=ensureRebelFaction(city);
+  city.owner=id;
+  city.isCapital=true;
+  city.loyalty=CFG.rebellion.loyaltyAfter;
+  city.infrastructure=Math.max(0.4,Math.min(Number(city.infrastructure??1),CFG.rebellion.infrastructureAfter));
+  city.recoveryMonths=Math.max(Number(city.recoveryMonths)||0,CFG.rebellion.cityRecoveryMonths);
+  city.recruitLockMonths=Math.max(Number(city.recruitLockMonths)||0,CFG.rebellion.cityRecoveryMonths);
+  city.ap=0;
+  city._v127RebelCooldown=CFG.rebellion.successCooldownMonths;
+  for(const k of TT) city[k]=Math.max(k==='infantry'?1:0,Math.floor((Number(city[k])||0)*CFG.rebellion.retainTroopRatio));
+  if(typeof syncCityTroops==='function') syncCityTroops(city);
+  // Officers caught in a local revolt become unattached talents rather than magically dying.
+  for(const g of (state.generals||[])){
+    if(g.cityId===city.id&&g.status==='idle'&&g.faction===oldOwner){
+      g.status='wild'; g.faction='wild'; g.found=false;
+    }
+  }
+  if(typeof spawnEffect==='function') spawnEffect(city.x,city.y-30,'城池叛乱','#ef8354');
+  if(typeof addLog==='function') addLog(`【${city.name}】民心崩溃，爆发叛乱，脱离【${oldName}】并成立${label(id)}！`,'gold');
+  cleanDefeatedRebels();
+  if(typeof updateUI==='function') updateUI();
+  return true;
+}
+window.getRebellionRisk=rebellionRisk;
+window.getRebellionRiskV127=rebellionRisk;
+window.forceRebellionV127=function(cityId){const c=getCityById(cityId);return startRebellion(c,true);};
+
+// ---- 每月叛乱风险：使用本月结算前的民忠，避免被既有“民变损兵”规则重置后漏判 ----
+if(typeof window.p2Monthly==='function'){
+  const oldP2=window.p2Monthly;
+  window.p2Monthly=function(...args){
+    const before=new Map((state.cities||[]).map(c=>[c.id,{loyalty:Number(c.loyalty)||0,cooldown:Number(c._v127RebelCooldown)||0}]));
+    const result=oldP2.apply(this,args);
+    if(state.scenario){
+      for(const c of [...(state.cities||[])]){
+        const b=before.get(c.id);
+        if(!b) continue;
+        if((Number(c._v127RebelCooldown)||0)>0){
+          c._v127RebelCooldown=Math.max(0,(Number(c._v127RebelCooldown)||0)-1);
+          continue;
+        }
+        if(c.owner==='neutral'||c.kind!=='city'||FACTIONS[c.owner]?.isRebel) continue;
+        const risk=rebellionRisk(c,b.loyalty);
+        if(risk<=0) continue;
+        c._v127RebelCooldown=CFG.rebellion.cooldownMonths;
+        if(Math.random()<risk) startRebellion(c,false);
+      }
+      cleanDefeatedRebels();
+      cleanupEliminatedFactions();
+    }
+    return result;
+  };
+}
+
+// Recent conquest should not immediately revolt again; the existing Phase 4 recovery system remains in force.
+if(typeof window.p3Siege==='function'){
+  const oldSiege=window.p3Siege;
+  window.p3Siege=function(...args){
+    const before=new Map((state.cities||[]).map(c=>[c.id,c.owner]));
+    const result=oldSiege.apply(this,args);
+    for(const c of (state.cities||[])){
+      if(before.has(c.id)&&before.get(c.id)!==c.owner&&c.owner!=='neutral'&&!FACTIONS[c.owner]?.isRebel){
+        c._v127RebelCooldown=Math.max(Number(c._v127RebelCooldown)||0,18);
+      }
+    }
+    cleanDefeatedRebels();
+    return result;
+  };
+}
+
+// ---- AI 战略目标：每势力每月最多追加一次攻势，优先弱点、都城、关隘及已开战的前线 ----
+function aiFoodSafe(f){
+  const report=window.getMonthlySupplyReport?window.getMonthlySupplyReport(f):null;
+  const stock=Number(state.food?.[f])||0;
+  if(report&&report.total>0&&stock<report.total*CFG.ai.extraAttackFoodMonths) return false;
+  const eco=window.getFactionEconomy?window.getFactionEconomy(f):null;
+  if(eco&&Number.isFinite(eco.ratio)&&eco.ratio<1.10) return false;
+  return true;
+}
+function marchCount(f){
+  return (state.marches||[]).filter(m=>m.owner===f&&!m.isTransfer&&Number(m.troops)>0).length;
+}
+function aiAdditionalAttack(f){
+  if(!state.scenario||f===P()||!isAliveFaction(f)) return false;
+  const cities=factionCities(f);
+  if(cities.length<CFG.ai.minCitiesForExtraAttack||!aiFoodSafe(f)) return false;
+  const diff=window.GAME_SETTINGS?.aiDifficulty||'normal';
+  const maxFields=Math.min(CFG.ai.maxFieldArmies,1+Math.floor(cities.length/3));
+  if(marchCount(f)>=maxFields) return false;
+  const threshold=CFG.ai.attackThreshold[diff]||CFG.ai.attackThreshold.normal;
+  const candidates=[];
+  for(const from of cities){
+    if((state.marches||[]).some(m=>m.owner===f&&!m.isTransfer&&!m.siege&&m.fromId===from.id)) continue;
+    const total=TT.reduce((n,k)=>n+(Number(from[k])||0),0);
+    if(total<2600) continue;
+    const neighbors=(state.adj?.[from.id]||[]).map(getCityById).filter(Boolean);
+    const threatened=neighbors.some(n=>n.owner!=='neutral'&&n.owner!==f&&areHostile(f,n.owner));
+    const reserveRatio=from.isCapital?CFG.ai.reserveRatioCapital:(threatened?CFG.ai.reserveRatioFrontier:0.32);
+    const available=Math.max(0,total*(1-reserveRatio));
+    const sendTotal=Math.floor(available*CFG.ai.sendAvailableRatio);
+    if(sendTotal<1200) continue;
+    const ratio=sendTotal/Math.max(1,total);
+    const comp={};
+    for(const k of TT) comp[k]=Math.max(0,Math.floor((Number(from[k])||0)*ratio));
+    const sum=TT.reduce((n,k)=>n+comp[k],0);
+    if(sum<1000) continue;
+    const gen=(typeof getCityGenerals==='function'?getCityGenerals(from.id):[])[0]||null;
+    for(const target of neighbors){
+      if(target.owner===f) continue;
+      if(target.owner!=='neutral'&&!areHostile(f,target.owner)) continue;
+      const sieges=(state.marches||[]).filter(m=>m.siege&&m.owner===f&&m.toId===target.id);
+      if((state.marches||[]).some(m=>m.owner===f&&m.toId===target.id&&!m.isTransfer&&!m.siege)) continue;
+      const def=typeof getEffectiveDefenseTroops==='function'?getEffectiveDefenseTroops(target):(Number(target.troops)||0);
+      const atk=typeof computeAttackPowerFromComposition==='function'
+        ?computeAttackPowerFromComposition(comp,target,f,gen)
+        :sum;
+      const support= sieges.length>0;
+      const currentSiege=sieges.reduce((n,m)=>n+(Number(m.troops)||0),0);
+      const effectiveNeed=support?Math.max(0,def*1.25-currentSiege):def*threshold;
+      if(atk<effectiveNeed) continue;
+      let score=target.owner==='neutral'?34:54;
+      if(target.isCapital) score+=42;
+      if(target.kind==='pass') score+=20;
+      if(target.terrain==='mountain') score+=5;
+      if(target.size==='huge'||target.size==='large') score+=8;
+      if(support) score+=22;
+      score-=Math.min(25,def/1200);
+      if(from.isCapital) score-=6;
+      candidates.push({from,target,comp,gen,score,atk,def,support});
+    }
+  }
+  candidates.sort((a,b)=>b.score-a.score);
+  const best=candidates[0];
+  if(!best) return false;
+  const path=typeof findPathAStar==='function'?findPathAStar(f,best.from.id,best.target.id):[best.from.id,best.target.id];
+  if(!path||path.length<2) return false;
+  const ok=window.startMarchAlongPath(best.from,path,best.comp,best.gen?.id||'',false);
+  if(ok&&state.spectator){
+    addLog(`战略调度：【${label(f)}】追加${best.support?'增援':'攻势'}，目标【${best.target.name}】。`,f);
+  }
+  return !!ok;
+}
+function aiStrategicTurn(){
+  if(!state.scenario||state.phase!=='resolving'||state._v127LastStrategicTurn===state.turn) return;
+  state._v127LastStrategicTurn=state.turn;
+  state._v127StrategicActions={};
+  const factions=[...(state.scenario.factions||[])].filter(f=>f!==P()&&state.cities.some(c=>c.owner===f));
+  for(const f of factions){
+    const before=marchCount(f);
+    const ok=aiAdditionalAttack(f);
+    state._v127StrategicActions[f]=ok?1:0;
+  }
+  if((state.turn||1)>=CFG.ai.surrenderStartTurn&&(state.turn||1)%CFG.ai.surrenderCheckEvery===0){
+    annualCapitulationCheck();
+  }
+}
+if(typeof window.runAI==='function'){
+  const oldRunAI=window.runAI;
+  window.runAI=function(...args){
+    const result=oldRunAI.apply(this,args);
+    if(state.aiActing&&state.phase==='resolving'&&Number(args[0])===0) aiStrategicTurn();
+    return result;
+  };
+}
+
+// ---- 弱小 AI 势力在失去都城、兵力悬殊且长期无力抵抗时可能投降归附 ----
+function removeFaction(f){
+  if(!state.scenario) return;
+  state.scenario.factions=state.scenario.factions.filter(x=>x!==f);
+  if(state.scenario.territory) delete state.scenario.territory[f];
+  if(state.scenario.capitals) delete state.scenario.capitals[f];
+  delete state.food?.[f]; delete state.morale?.[f];
+  for(const key of Object.keys(state.relations||{})) if(key.split('-').includes(f)) delete state.relations[key];
+  if(state.diplo){
+    if(Array.isArray(state.diplo.pacts)) state.diplo.pacts=state.diplo.pacts.filter(x=>x.payer!==f&&x.receiver!==f);
+    if(Array.isArray(state.diplo.hostages)) state.diplo.hostages=state.diplo.hostages.filter(x=>x.to!==f);
+    if(Array.isArray(state.diplo.offers)) state.diplo.offers=state.diplo.offers.filter(x=>x.from!==f);
+    for(const key of Object.keys(state.diplo.opinion||{})) if(key.split('-').includes(f)) delete state.diplo.opinion[key];
+    for(const key of Object.keys(state.diplo.cd||{})) if(key.split('-').includes(f)) delete state.diplo.cd[key];
+  }
+}
+function cleanupEliminatedFactions(){
+  if(!state.scenario) return;
+  for(const f of [...state.scenario.factions]){
+    if(f===P()) continue;
+    const ownsNode=(state.cities||[]).some(c=>c.owner===f);
+    const hasFieldArmy=(state.marches||[]).some(m=>m.owner===f&&(Number(m.troops)||0)>0);
+    if(ownsNode||hasFieldArmy) continue;
+    if(FACTIONS[f]?.isRebel){cleanDefeatedRebels();continue;}
+    addLog(`天下大势：【${label(f)}】已失去全部城池与军队，势力覆灭。`,'gold');
+    removeFaction(f);
+  }
+}
+function capitulateFaction(f,winner,forced=false){
+  if(!state.scenario||f===P()||f===winner||!isAliveFaction(f)||!isAliveFaction(winner)) return false;
+  if(FACTIONS[f]?.isRebel) return false;
+  const losing=(state.cities||[]).filter(c=>c.owner===f);
+  if(!losing.length) return false;
+  const winnerName=label(winner),loserName=label(f);
+  for(const c of losing){
+    c.owner=winner;
+    c.isCapital=false;
+    c.loyalty=Math.max(28,(Number(c.loyalty)||50)-12);
+    c.infrastructure=Math.max(0.50,(Number(c.infrastructure)||1)-0.16);
+    c.recoveryMonths=Math.max(Number(c.recoveryMonths)||0,6);
+    c.recruitLockMonths=Math.max(Number(c.recruitLockMonths)||0,6);
+    c.ap=0;
+    c._v127RebelCooldown=18;
+    if(state.scenario.territory){
+      if(!state.scenario.territory[winner]) state.scenario.territory[winner]=[];
+      if(!state.scenario.territory[winner].includes(c.id)) state.scenario.territory[winner].push(c.id);
+    }
+  }
+  // Remaining officers and hostages transfer to the victorious court; no ruler lifespan or death is added.
+  for(const g of (state.generals||[])){
+    if(g.faction===f&&g.status!=='dead'&&g.status!=='hostage') g.faction=winner;
+  }
+  if(state.scenario.capitals&&!state.scenario.capitals[winner]){
+    const cap=state.cities.find(c=>c.owner===winner&&c.kind==='city');
+    if(cap){cap.isCapital=true;state.scenario.capitals[winner]=cap.id;}
+  }
+  state.morale[winner]=clamp((Number(state.morale[winner])||65)+6,0,100);
+  addLog(`天下大势：【${loserName}】${forced?'归附':'不堪长期战败，决定投降'}【${winnerName}】，残余城池与将领归入其势力。`,winner);
+  removeFaction(f);
+  cleanDefeatedRebels();
+  if(typeof checkGameEnd==='function') checkGameEnd();
+  return true;
+}
+function annualCapitulationCheck(){
+  const live=[...(state.scenario?.factions||[])];
+  for(const f of live){
+    if(f===P()||FACTIONS[f]?.isRebel||!isAliveFaction(f)) continue;
+    const cities=factionCities(f);
+    if(!cities.length||cities.length>CFG.ai.surrenderMaxCities) continue;
+    const ownsCapital=cities.some(c=>c.isCapital);
+    if(ownsCapital&&cities.length>1) continue;
+    const borderEnemies=[];
+    for(const c of cities){
+      for(const nbId of (state.adj?.[c.id]||[])){
+        const nb=getCityById(nbId);
+        if(nb&&nb.owner!=='neutral'&&nb.owner!==f&&!FACTIONS[nb.owner]?.isRebel&&areHostile(f,nb.owner)&&isAliveFaction(nb.owner)){
+          if(!borderEnemies.includes(nb.owner)) borderEnemies.push(nb.owner);
+        }
+      }
+    }
+    if(!borderEnemies.length) continue;
+    const ownArmy=factionArmy(f);
+    const winner=borderEnemies.map(g=>({f:g,army:factionArmy(g),cities:factionCities(g).length}))
+      .sort((a,b)=>b.army-a.army||b.cities-a.cities)[0];
+    if(!winner||winner.army<1000) continue;
+    const ratio=winner.army/Math.max(1000,ownArmy);
+    const morale=Number(state.morale?.[f])||60;
+    const stock=Number(state.food?.[f])||0;
+    const supply=window.getMonthlySupplyReport?window.getMonthlySupplyReport(f):null;
+    const months=supply&&supply.total>0?stock/supply.total:99;
+    if(ratio<CFG.ai.surrenderStrengthRatio&&morale>30&&months>1.5) continue;
+    let chance=CFG.ai.surrenderBaseChance;
+    if(!ownsCapital) chance+=0.14;
+    if(cities.length===1) chance+=0.10;
+    if(morale<30) chance+=0.12; else if(morale<40) chance+=0.05;
+    if(months<1) chance+=0.10; else if(months<1.5) chance+=0.05;
+    if(ratio>3.5) chance+=0.12; else if(ratio>2.8) chance+=0.07;
+    chance=clamp(chance,0,CFG.ai.surrenderMaxChance);
+    if(Math.random()<chance){capitulateFaction(f,winner.f,false);}
+  }
+}
+window.forceCapitulationV127=capitulateFaction;
+
+// ---- UI 与存档兼容 ----
+const oldInit=window.initGame;
+if(typeof oldInit==='function'){
+  window.initGame=function(...args){
+    const result=oldInit.apply(this,args);
+    // New campaigns always start without inherited rebellion records.
+    for(const id of Object.keys(state.rebelFactionMeta||{})) if(FACTIONS[id]?.isRebel) delete FACTIONS[id];
+    state.rebelFactionMeta={};
+    state._v127LastStrategicTurn=0;
+    state._v127StrategicActions={};
+    state.gameVersion='V1.2.7';
+    if(typeof window.gameSaveAuto==='function') window.gameSaveAuto();
+    return result;
+  };
+}
+const oldUI=window.updateUI;
+if(typeof oldUI==='function'){
+  window.updateUI=function(...args){
+    ensureMeta();
+    const result=oldUI.apply(this,args);
+    cleanDefeatedRebels();
+    return result;
+  };
+}
+// Rebellion factions are local breakaway groups, not regular diplomatic counterparts.
+if(typeof window.updateDiplomacyBox==='function'){
+  const oldDiploUI=window.updateDiplomacyBox;
+  window.updateDiplomacyBox=function(...args){
+    const result=oldDiploUI.apply(this,args);
+    const box=document.getElementById('diplomacyBox');
+    if(box){
+      const names=new Set(Object.entries(state.rebelFactionMeta||{}).map(([id,m])=>FACTIONS[id]?.name||m.name));
+      for(const card of box.querySelectorAll('.v125-card')){
+        const title=card.querySelector('.v125-head span');
+        if(title&&names.has(title.textContent.trim())) card.remove();
+      }
+    }
+    return result;
+  };
+}
+window.GAME_VERSION='V1.2.7';
+window.V127_CONFIG=CFG;
+window.auditV127=function(){
+  ensureMeta();
+  const issues=[];
+  const activeRebels=Object.keys(state.rebelFactionMeta||{}).filter(id=>(state.cities||[]).some(c=>c.owner===id));
+  for(const id of activeRebels){
+    if(!state.scenario?.factions.includes(id)) issues.push(`民变势力 ${id} 未登记在剧本势力表`);
+    if(!FACTIONS[id]) issues.push(`民变势力 ${id} 缺少显示资料`);
+    for(const c of (state.cities||[])) if(c.owner===id&&c.kind!=='city') issues.push(`民变势力 ${id} 占有非普通城池 ${c.name}`);
+  }
+  for(const f of (state.scenario?.factions||[])){
+    if(!state.cities.some(c=>c.owner===f)&&!FACTIONS[f]?.isRebel) issues.push(`势力 ${f} 已无城池但仍留在剧本`);
+  }
+  const rels=Object.values(state.relations||{});
+  const report={
+    issues,
+    activeFactions:(state.scenario?.factions||[]).length,
+    activeRebelFactions:activeRebels.length,
+    rebelliousCities:(state.cities||[]).filter(c=>FACTIONS[c.owner]?.isRebel).map(c=>c.name),
+    aiStrategicActions:state._v127StrategicActions||{},
+    turn:state.turn||0,
+    gameVersion:state.gameVersion||window.GAME_VERSION
+  };
+  return report;
+};
+})();
+</script>
+
+
+<style id="phase5-polish-style">
+/* V1.3.0 — final UI polish and mobile layout */
+#gameCanvas{touch-action:none;overscroll-behavior:contain}
+#phase5SoundBtn,#phase5GuideBtn{white-space:nowrap}
+.phase5-scrim{position:fixed;inset:0;background:rgba(5,3,2,.58);z-index:25;display:none;backdrop-filter:blur(2px)}
+body.panel-open .phase5-scrim{display:block}
+#phase5GuideMask{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(5,3,2,.82);backdrop-filter:blur(5px)}
+#phase5GuideCard{width:min(560px,96vw);max-height:min(88vh,760px);overflow:auto;background:linear-gradient(145deg,#3a2819,#160e08);border:2px solid #cba65d;border-radius:7px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.55),0 22px 70px rgba(0,0,0,.8);color:#efe2c3;padding:18px 20px}
+#phase5GuideTop{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid rgba(218,184,111,.35);padding-bottom:10px;margin-bottom:12px}
+#phase5GuideTitle{font-family:var(--brush);font-size:25px;color:#f0d28a;font-weight:400;letter-spacing:2px}
+#phase5GuideCount{font-size:11px;color:#c9b58e;white-space:nowrap}
+#phase5GuideProgress{height:5px;background:rgba(0,0,0,.38);border-radius:99px;overflow:hidden;margin:0 0 15px}
+#phase5GuideProgress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a3301f,#edce82);transition:width .2s}
+#phase5GuideBody h3{font-family:var(--brush);font-weight:400;color:#f3d99c;font-size:21px;margin-bottom:7px}
+#phase5GuideBody p{font-size:13px;line-height:1.8;color:#e3d3b3;margin:5px 0}
+#phase5GuideBody .guide-tip{margin-top:11px;padding:9px 11px;border-left:3px solid #be8a3c;background:rgba(0,0,0,.2);color:#d8c39a;font-size:12px;line-height:1.65}
+#phase5GuideActions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid rgba(218,184,111,.25)}
+#phase5GuideActions .left,#phase5GuideActions .right{display:flex;gap:7px;align-items:center}
+#phase5GuideActions button{padding:7px 11px;font-size:12px}
+#phase5GuideActions #phase5GuideNext{background:linear-gradient(180deg,#a3301f,#6f1d12);border-color:#e4c47d;color:#fff1cd}
+.phase5-guide-highlight{position:relative!important;outline:2px solid #f0ce7d!important;outline-offset:3px!important;box-shadow:0 0 0 5px rgba(201,162,74,.22),0 0 22px rgba(255,211,115,.45)!important;border-radius:5px!important}
+.phase5-tour-note{font-size:11px;color:#bdab86;margin-top:8px}
+@media(max-width:900px){
+  html,body{height:100%;height:100dvh;min-height:100dvh;overflow:hidden}
+  header{height:auto!important;min-height:70px!important;max-height:116px!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;padding:5px 7px 4px!important;gap:4px 7px!important;overflow:hidden!important}
+  .brand{flex:0 0 auto!important;max-width:45vw}
+  .brand span:first-child{font-size:16px!important;letter-spacing:.5px!important}
+  .stats-bar{flex:1 1 40%!important;min-width:0!important;max-width:none!important;overflow-x:auto!important;gap:4px!important}
+  .controls{order:3!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;display:flex!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;scrollbar-width:thin!important;padding-bottom:2px!important;gap:4px!important;-webkit-overflow-scrolling:touch}
+  .controls button,.controls select{flex:0 0 auto!important;font-size:11px!important;padding:5px 7px!important;min-height:29px!important}
+  .main-layout{min-height:0!important;flex:1 1 auto!important;height:auto!important;overflow:hidden!important}
+  .canvas-wrap{min-width:0!important;min-height:0!important;width:100%!important;height:100%!important}
+  aside{position:fixed!important;top:0!important;bottom:0!important;right:0!important;height:100dvh!important;max-height:100dvh!important;width:min(88vw,390px)!important;z-index:26!important;transform:translateX(105%);transition:transform .24s ease!important;overflow-y:auto!important;padding-bottom:calc(14px + env(safe-area-inset-bottom))!important}
+  body.panel-open aside{transform:translateX(0)!important}
+  #btnPanel{display:block!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;z-index:27!important}
+  #btnPanelClose{display:block!important}
+  #selBar{left:8px!important;right:8px!important;bottom:calc(55px + env(safe-area-inset-bottom))!important;max-width:calc(100vw - 16px)!important}
+  #miniMap{width:96px!important;max-width:27vw!important;right:7px!important;top:7px!important}
+  .zoom-bar{right:7px!important;bottom:calc(9px + env(safe-area-inset-bottom))!important}
+  .tip-banner,.hover-card,.city-popup{display:none!important}
+  .start-card{width:96vw!important;max-height:94dvh!important;padding:12px!important}
+  .scenario-list{grid-template-columns:1fr!important;gap:7px!important}
+  .scenario-card{padding:9px!important}
+  .faction-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .opening-title{font-size:32px!important;letter-spacing:3px!important}
+  #phase5GuideMask{padding:8px!important;align-items:flex-end!important}
+  #phase5GuideCard{width:100%!important;max-height:82dvh!important;padding:14px!important;border-radius:9px 9px 5px 5px!important}
+  #phase5GuideTitle{font-size:22px!important}
+  #phase5GuideActions button{padding:8px 10px!important}
+}
+@media(max-width:420px){
+  .brand span:first-child{font-size:14px!important}
+  .controls button{font-size:10px!important;padding:5px 6px!important}
+  #miniMap{width:82px!important}
+  .zoom-bar{gap:2px!important;padding:3px!important}
+  .zoom-bar button{font-size:10px!important;padding:4px 6px!important}
+}
+@media(prefers-reduced-motion:reduce){#phase5GuideProgress>i,.phase5-scrim,aside{transition:none!important}}
+</style>
+<div class="phase5-scrim" id="phase5PanelScrim" aria-hidden="true"></div>
+<div id="phase5GuideMask" role="dialog" aria-modal="true" aria-labelledby="phase5GuideTitle">
+  <div id="phase5GuideCard">
+    <div id="phase5GuideTop"><div id="phase5GuideTitle">新手引导</div><div id="phase5GuideCount">1 / 9</div></div>
+    <div id="phase5GuideProgress"><i></i></div>
+    <div id="phase5GuideBody"></div>
+    <div id="phase5GuideActions"><div class="left"><button id="phase5GuideSkip" type="button">跳过引导</button></div><div class="right"><button id="phase5GuidePrev" type="button">上一步</button><button id="phase5GuideNext" type="button">下一步</button></div></div>
+    <div class="phase5-tour-note">可随时点击顶部「引导」重新查看。</div>
+  </div>
+</div>
+<script id="phase5-release">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const KEY='baye_phase5_';
+const safeGet=(k,d=null)=>{try{const v=localStorage.getItem(KEY+k);return v===null?d:v;}catch(e){return d;}};
+const safeSet=(k,v)=>{try{localStorage.setItem(KEY+k,String(v));}catch(e){}}
+
+// ---- Sound effects: small synthesized cues; no downloads, music files or network requests. ----
+let audioCtx=null;
+let soundOn=safeGet('sound','1')!=='0';
+let lastSoundAt=0;
+function unlockAudio(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC) return null;
+  try{if(!audioCtx) audioCtx=new AC();if(audioCtx.state==='suspended') audioCtx.resume();return audioCtx;}catch(e){return null;}
+}
+function tone(freq,dur,vol=0.045,wave='sine',delay=0){
+  const ac=unlockAudio();if(!ac||!soundOn)return;
+  const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
+  o.type=wave;o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.03);
+}
+function playSound(kind='click'){
+  if(!soundOn)return;
+  const now=performance.now();if(now-lastSoundAt<65&&kind==='click')return;lastSoundAt=now;
+  if(kind==='confirm'){tone(520,.12,.045,'triangle');tone(780,.16,.035,'triangle',.09);}
+  else if(kind==='battle'){tone(170,.19,.06,'triangle');tone(112,.26,.05,'sawtooth',.08);}
+  else if(kind==='event'){tone(620,.11,.035,'sine');tone(460,.18,.03,'sine',.11);}
+  else if(kind==='diplomacy'){tone(440,.12,.035,'sine');tone(554,.14,.035,'sine',.10);tone(660,.18,.03,'sine',.20);}
+  else if(kind==='alert'){tone(260,.16,.05,'square');tone(196,.23,.04,'triangle',.13);}
+  else {tone(430,.045,.018,'sine');}
+}
+window.phase5PlaySound=playSound;
+function addSoundButton(){
+  const controls=document.querySelector('.controls');if(!controls||$('phase5SoundBtn'))return;
+  const b=document.createElement('button');b.id='phase5SoundBtn';b.type='button';b.textContent=soundOn?'音效：开':'音效：关';b.title='开关游戏音效';
+  b.addEventListener('click',()=>{soundOn=!soundOn;safeSet('sound',soundOn?'1':'0');b.textContent=soundOn?'音效：开':'音效：关';if(soundOn)playSound('confirm');});
+  controls.appendChild(b);
+  const guide=document.createElement('button');guide.id='phase5GuideBtn';guide.type='button';guide.textContent='新手引导';guide.addEventListener('click',()=>showGuide(false));controls.appendChild(guide);
+}
+addSoundButton();
+// Unlock audio on the first real interaction, then provide quiet UI cues.
+document.addEventListener('pointerdown',()=>{if(soundOn)unlockAudio();},{once:true,capture:true});
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button,.scenario-card,.faction-card');
+  if(!el||el.disabled||el.id==='phase5SoundBtn'||el.id==='phase5GuideBtn')return;
+  if(['btnEndTurn','btnStartGame','btnStartCampaign','btnRestart','btnModalRestart'].includes(el.id))playSound('confirm');
+  else playSound('click');
+},true);
+// Classify meaningful world events from the existing battle / diplomacy / economy log.
+if(typeof window.addLog==='function'&&!window.addLog._phase5Wrapped){
+  const base=window.addLog;
+  const wrapped=function(message,type){
+    const result=base.apply(this,arguments);
+    const m=String(message||'');
+    if(/攻占|攻克|守军击退|围城成功|兵临城下|城池叛乱|民变/.test(m))playSound('battle');
+    else if(/投降|归附|结盟|停战|质子|使节|索贡|纳贡/.test(m))playSound('diplomacy');
+    else if(/旱灾|洪水|瘟疫|饥荒|断粮|粮草断绝|缺粮/.test(m))playSound('alert');
+    else if(/丰年|赈灾|开始，本月|灾情已经结束/.test(m))playSound('event');
+    return result;
+  };
+  wrapped._phase5Wrapped=true;window.addLog=wrapped;
+}
+
+// ---- First-time guide. It is shown once after the opening screen; users can replay it anytime. ----
+const steps=[
+  {title:'认识天下地图',target:'.canvas-wrap',p:'中央是战略地图。城池、关隘、势力疆域、军队和道路都在这里显示。点击城池可以查看详情；地图空白处可拖动平移。',tip:'电脑：鼠标拖动平移、滚轮缩放。手机：单指拖动、双指捏合缩放。'},
+  {title:'地图与路线',target:'.zoom-bar',p:'右下角可以缩放和重置视角。地图路线分层显示，放大后可看清附近道路；小地图可以快速判断各地区位置。',tip:'跨河、山路、关隘和海路有不同的通行与补给成本。'},
+  {title:'选择城池',target:'#selectedPanel',p:'选择己方城池后，右侧会显示所属势力、人口、兵力、粮食相关信息、城防、指令点和驻守武将。中立或敌方城池可查看情报。',tip:'每个月每座城有有限的指令点，安排内政和军事时要注意分配。'},
+  {title:'发展内政',target:'#facilitiesBox',p:'农田、市场和兵营影响人口恢复、收入及征兵能力。城市被攻破或遭遇灾害后，需要时间与资源恢复。',tip:'刚刚攻下的城池会有恢复期和征兵限制，不适合立即大量征兵。'},
+  {title:'编组军队',target:'.ratio-buttons',p:'出兵前可调整步兵、骑兵和弓兵比例，也可以选择出兵比例与随军武将。兵种组合会影响战斗表现。',tip:'人口是兵源，粮草是军队持续作战的基础。不要只看当前兵力。'},
+  {title:'行军与攻城',target:'#gameCanvas',p:'先选择己方城池，再点击可达的目标城池，系统会按道路自动寻路。敌对或中立城池不能随意穿越，通常需要逐城推进。',tip:'山地、关隘、渡口、海路会改变行军时间；围城还会增加补给压力。'},
+  {title:'外交与天下势力',target:'#diplomacyBox',p:'外交面板可以查看关系、进行结盟、停战、纳贡等交涉。势力总览可以比较各方城池、武将、兵力和粮草。',tip:'外交行动有成本与成功率，信誉和关系会影响交涉结果。'},
+  {title:'战报与存档',target:'#btnHistory',p:'战报记录战争、外交、灾害和内政变化；存档面板支持手动保存、自动存档及导入导出。重要进度建议定期导出备份。',tip:'浏览器清理本地数据可能删除本地存档，JSON 备份可以另行保存。'},
+  {title:'结束回合',target:'#btnEndTurn',p:'安排好本月行动后，点击「结束回合」推进一个月。AI 会依次行动，粮草、人口、外交、灾害和城池恢复也会按月结算。',tip:'快捷键：空格结束回合；数字 1～4 切换出兵比例。祝你开创自己的历史。'}
+];
+let guideIndex=0,guideTarget=null;
+function clearGuideTarget(){if(guideTarget)guideTarget.classList.remove('phase5-guide-highlight');guideTarget=null;}
+function renderGuide(){
+  const step=steps[guideIndex],body=$('phase5GuideBody'),count=$('phase5GuideCount'),bar=$('phase5GuideProgress').firstElementChild;
+  clearGuideTarget();
+  body.innerHTML=`<h3>${step.title}</h3><p>${step.p}</p><div class="guide-tip">${step.tip}</div>`;
+  count.textContent=`${guideIndex+1} / ${steps.length}`;bar.style.width=`${(guideIndex+1)/steps.length*100}%`;
+  const next=$('phase5GuideNext'),prev=$('phase5GuidePrev');prev.disabled=guideIndex===0;prev.style.opacity=guideIndex===0?'.45':'1';next.textContent=guideIndex===steps.length-1?'完成':'下一步';
+  const target=document.querySelector(step.target);
+  if(target&&step.target!=='#gameCanvas'){guideTarget=target;target.classList.add('phase5-guide-highlight');if(target.closest('aside')&&window.innerWidth<=900)document.body.classList.add('panel-open');}
+}
+function closeGuide(done){
+  $('phase5GuideMask').style.display='none';clearGuideTarget();
+  if(done)safeSet('guideSeen','1');
+}
+function showGuide(auto){guideIndex=0;renderGuide();$('phase5GuideMask').style.display='flex';if(auto)safeSet('guidePrompted','1');}
+$('phase5GuideNext').addEventListener('click',()=>{if(guideIndex<steps.length-1){guideIndex++;renderGuide();}else closeGuide(true);});
+$('phase5GuidePrev').addEventListener('click',()=>{if(guideIndex>0){guideIndex--;renderGuide();}});
+$('phase5GuideSkip').addEventListener('click',()=>closeGuide(true));
+$('phase5GuideMask').addEventListener('click',e=>{if(e.target===$('phase5GuideMask'))closeGuide(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('phase5GuideMask').style.display==='flex')closeGuide(false);});
+window.showPhase5Guide=()=>showGuide(false);
+// Add a guide entry to the initial scenario modal as well.
+const actions=document.querySelector('.start-actions');
+if(actions&&!$('phase5StartGuideBtn')){
+  const b=document.createElement('button');b.id='phase5StartGuideBtn';b.type='button';b.textContent='新手引导';b.addEventListener('click',()=>showGuide(false));
+  actions.insertBefore(b,actions.firstChild);
+}
+// After the first campaign's opening title is dismissed, show an optional-once tutorial.
+const openingBtn=$('btnStartCampaign');
+if(openingBtn)openingBtn.addEventListener('click',()=>{
+  if(safeGet('guideSeen')!=='1'&&safeGet('guidePrompted')!=='1')setTimeout(()=>{if(state.scenario&&!state.openingActive)showGuide(true);},900);
+});
+
+// ---- Mobile panel drawer: a real scrim, safe-area spacing and tap-to-close behavior. ----
+const aside=document.querySelector('aside');
+const scrim=$('phase5PanelScrim');
+function closePanel(){document.body.classList.remove('panel-open');}
+if(scrim)scrim.addEventListener('click',closePanel);
+const openBtn=$('btnPanel'),closeBtn=$('btnPanelClose');
+if(openBtn)openBtn.addEventListener('click',()=>document.body.classList.add('panel-open'));
+if(closeBtn)closeBtn.addEventListener('click',closePanel);
+if(aside)aside.addEventListener('click',e=>{
+  if(window.innerWidth<=900&&e.target.closest('button[data-action],button[data-v124],button[data-p3],button[data-p4],button[data-v125]')){
+    setTimeout(()=>{if(!e.target.closest('button')?.disabled)closePanel();},120);
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();});
+
+// Resize once after layout upgrades so canvas camera uses the real mobile viewport.
+window.addEventListener('orientationchange',()=>setTimeout(()=>{if(typeof resizeCanvas==='function')resizeCanvas();},220));
+window.addEventListener('resize',()=>{if(window.innerWidth>900)closePanel();});
+
+// Version marker and diagnostics. Game-save schema remains compatible with V1.2.7.
+window.PHASE5_VERSION='V1.3.0';
+window.auditPhase5=function(){
+  return {
+    version:window.PHASE5_VERSION,
+    soundEnabled:soundOn,
+    audioSupported:!!(window.AudioContext||window.webkitAudioContext),
+    guideSteps:steps.length,
+    guideCompleted:safeGet('guideSeen')==='1',
+    mobileLayout:window.innerWidth<=900,
+    panelScrim:!!scrim,
+    mapTextureLayer:!!window.phase5MapTextureReady
+  };
+};
 })();
 </script>
 
