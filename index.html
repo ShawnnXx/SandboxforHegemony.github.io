@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>霸业沙盘 V1.3.0 · 历史战略沙盘</title>
+<title>霸业沙盘 V1.3.4</title>
 
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
@@ -627,6 +627,11 @@ const FACTIONS = {
   zhaofan:  { name:'赵范·桂阳', short:'范', color:'#78350f', badge:'#d97706' },
   menghuo:  { name:'孟获·南蛮', short:'蛮', color:'#166534', badge:'#4ade80' },
   shixie:   { name:'士燮·交州', short:'燮', color:'#4d7c0f', badge:'#a3e635' },
+  liuyan:   { name:'刘焉·益州', short:'焉', color:'#0f766e', badge:'#5eead4' },
+  zhangyang:{ name:'张杨·并州', short:'杨', color:'#64748b', badge:'#cbd5e1' },
+  yanbaihu:{ name:'严白虎·江东', short:'虎', color:'#854d0e', badge:'#fbbf24' },
+  wanglang: { name:'王朗·会稽', short:'朗', color:'#0e7490', badge:'#67e8f9' },
+  zhangxiu: { name:'张绣·宛城', short:'绣', color:'#9f1239', badge:'#fda4af' },
   neutral:  { name:'中立据点', short:'中', color:'#475569', badge:'#94a3b8' }
 };
 
@@ -1006,57 +1011,61 @@ const ALL_GENERALS = [
   { id:'shihui',       name:'士徽',   faction:'shixie',  isLord:false, lead:12, atkBonus:0.14 },
   { id:'shixin',       name:'士廞',   faction:'shixie',  isLord:false, lead:10, atkBonus:0.10 },
   { id:'shikuang',     name:'士匡',   faction:'shixie',  isLord:false, lead:10, atkBonus:0.11 },
-  { id:'oujing',       name:'区景',   faction:'shixie',  isLord:false, lead:11, atkBonus:0.14 }
+  { id:'oujing',       name:'区景',   faction:'shixie',  isLord:false, lead:11, atkBonus:0.14 },
+
+  // 三国早期及群雄割据新增/补全的势力君主
+  { id:'liuyan_lord',  name:'刘焉', faction:'liuyan', isLord:true, lead:13, atkBonus:0.13 },
+  { id:'yanbaihu_lord',name:'严白虎', faction:'yanbaihu', isLord:true, lead:10, atkBonus:0.11 },
+  { id:'zhangxiu_lord',name:'张绣', faction:'zhangxiu', isLord:true, lead:13, atkBonus:0.16 }
 ];
 
 const SCENARIOS = [
-  { id:'184', year:184, name:'黄巾之乱',
-    desc:'汉室倾颓，黄巾蜂起。大将军何进集天下之力讨贼，各地豪杰亦募兵自保。',
-    factions:['jiao','hejin','liu','sun','dong','mateng','ding'],
-    capitals:{ jiao:'pingyuan', hejin:'luoyang', liu:'ji', sun:'xiapi', dong:'tianshui', mateng:'wuwei', ding:'jinyang' },
+  // 184年1月 黄巾之乱：何进控制洛阳、长安、陈留、邺；刘焉据蓟，孙坚据下邳。
+  { id:'184', year:184, startMonth:1, name:'黄巾之乱',
+    desc:'汉室倾颓，张角举兵。何进统率朝廷官军，刘焉、公孙瓒、丁原、董卓、马腾各据一方。',
+    factions:['jiao','hejin','sun','liuyan','gongsun','ding','dong','mateng'],
+    capitals:{ jiao:'pingyuan', hejin:'luoyang', sun:'xiapi', liuyan:'ji', gongsun:'beiping', ding:'jinyang', dong:'tianshui', mateng:'wuwei' },
     territory:{
-      jiao:['pingyuan','nanpi','ye','xiaopei','puyang','runan','xuchang','wan'],
-      hejin:['luoyang','changan','chenliu'],
-      liu:['ji'],
+      jiao:['pingyuan','nanpi','xiaopei','puyang','xuchang','wan'],
+      hejin:['luoyang','changan','chenliu','ye'],
       sun:['xiapi'],
+      liuyan:['ji'],
+      gongsun:['beiping'],
+      ding:['jinyang'],
       dong:['tianshui'],
-      mateng:['wuwei'],
-      ding:['jinyang']
+      mateng:['wuwei']
     },
     factionOverrides:{
-      lvbu:'ding', chengong:'ding', gaoshun:'ding', zhangliao:'ding',
-      houcheng:'ding', weixu:'ding', songxian:'ding',
-      caocao:'hejin', xiahoudun:'hejin', caoren:'hejin',
-      xiahouyuan:'hejin', caohong:'hejin',
-      yuanshao:'hejin', yanliang:'hejin', wenchou:'hejin',
-      chunyuqiong:'hejin', wangkuang:'hejin'
+      liubei:'liuyan', guanyu:'liuyan', zhangfei:'liuyan', liuzhang_lord:'liuyan',
+      caocao:'hejin', xiahoudun:'hejin', caoren:'hejin', xiahouyuan:'hejin', caohong:'hejin',
+      yuanshao:'hejin', yanliang:'hejin', wenchou:'hejin', chunyuqiong:'hejin', wangkuang:'hejin',
+      zhangliao:'ding', chengong:'ding', gaoshun:'ding', houcheng:'ding', weixu:'ding', songxian:'ding'
     },
-    lordOverrides:{ sun:'sunjian' },
+    lordOverrides:{ sun:'sunjian', liuyan:'liuyan_lord' },
     factionLabelOverrides:{ sun:'孙坚·孙吴' }
   },
-  { id:'190', year:190, name:'讨伐董卓',
-    desc:'董卓废少帝、迁都长安。十八路诸侯共推袁绍为盟主，起兵讨逆。诸侯各据州郡，天下大乱。',
-    factions:['liu','cao','sun','dong','yuan','mateng','gongsun','liubiao','yuanshu','taoqian','liuzhang','zhanglu','gongsundu','liuyu','hanfu','liudai','kongrong','kongzhou','shixie'],
+  // 190年1月 反董卓联合：沿用原版十八路诸侯格局，补入张杨、刘焉。
+  { id:'190', year:190, startMonth:1, name:'反董卓联合',
+    desc:'董卓控制洛阳、长安及关中。各路诸侯结成反董卓联盟，孙坚已转战长沙，刘焉仍据益州。',
+    factions:['liu','cao','sun','dong','yuan','mateng','gongsun','liubiao','yuanshu','taoqian','liuyan','zhanglu','gongsundu','liuyu','hanfu','liudai','kongrong','kongzhou','zhangyang'],
     capitals:{
       liu:'pingyuan', cao:'chenliu', sun:'changsha', dong:'luoyang', yuan:'nanpi',
-      mateng:'wuwei', gongsun:'beiping', liubiao:'xiangyang',
-      yuanshu:'wan', taoqian:'xiapi', liuzhang:'chengdu',
-      zhanglu:'hanzhong', gongsundu:'xiangping',
-      liuyu:'ji', hanfu:'ye', liudai:'puyang', kongrong:'beihai', kongzhou:'runan',
-      shixie:'jiaozhi'
+      mateng:'wuwei', gongsun:'beiping', liubiao:'xiangyang', yuanshu:'wan',
+      taoqian:'xiapi', liuyan:'chengdu', zhanglu:'hanzhong', gongsundu:'xiangping',
+      liuyu:'ji', hanfu:'ye', liudai:'puyang', kongrong:'beihai', kongzhou:'runan', zhangyang:'jinyang'
     },
     territory:{
       liu:['pingyuan'],
-      cao:['chenliu','xuchang'],
-      sun:['changsha','wuling','lingling','guiyang'],
+      cao:['chenliu'],
+      sun:['changsha'],
       dong:['luoyang','changan','anding','tianshui'],
       yuan:['nanpi'],
       mateng:['wuwei'],
       gongsun:['beiping'],
-      liubiao:['xiangyang','jiangling','jiangxia'],
-      yuanshu:['wan','xinye'],
-      taoqian:['xiapi','xiaopei','guangling','langya'],
-      liuzhang:['chengdu','zitong','jiangzhou','yunnan','yongchang'],
+      liubiao:['xiangyang','jiangxia'],
+      yuanshu:['wan'],
+      taoqian:['xiaopei','xiapi'],
+      liuyan:['chengdu','zitong','jiangzhou'],
       zhanglu:['hanzhong'],
       gongsundu:['xiangping'],
       liuyu:['ji'],
@@ -1064,184 +1073,184 @@ const SCENARIOS = [
       liudai:['puyang'],
       kongrong:['beihai'],
       kongzhou:['runan'],
-      shixie:['jiaozhi','nanhai']
+      zhangyang:['jinyang']
     },
     factionOverrides:{
-      lvbu:'dong', chengong:'dong', gaoshun:'dong', zhangliao:'dong',
-      houcheng:'dong', weixu:'dong', songxian:'dong',
-      taishici:'kongrong'
+      liuzhang_lord:'liuyan', zhangyang:'zhangyang',
+      lvbu:'dong', chengong:'dong', gaoshun:'dong', houcheng:'dong', weixu:'dong', songxian:'dong'
     },
-    lordOverrides:{ sun:'sunjian' },
+    lordOverrides:{ sun:'sunjian', liuyan:'liuyan_lord', zhangyang:'zhangyang' },
     factionLabelOverrides:{ sun:'孙坚·孙吴' }
   },
-  { id:'194', year:194, name:'群雄割据',
-    desc:'董卓已诛，李傕郭汜乱政。吕布独立于濮阳，孙策初平定江东，群雄各据一方。',
-    factions:['cao','lv','liu','sun','yuan','dong','liubiao','liuzhang','mateng','gongsun','zhanglu','yuanshu','taoqian','liuyao','gongsundu','liudai','kongrong','shixie'],
+  // 194年6月 群雄割据：董卓势力已由李傕接续，孙策据庐江，江东另有刘繇、严白虎、王朗。
+  { id:'194', year:194, startMonth:6, name:'群雄割据',
+    desc:'董卓已亡，李傕据长安。曹操、吕布争雄中原，孙策开始崛起，刘繇、严白虎、王朗分据江东。',
+    factions:['cao','lv','liu','sun','yuan','dong','liubiao','liuzhang','mateng','gongsun','zhanglu','yuanshu','taoqian','liuyao','gongsundu','kongrong','zhangyang','yanbaihu','wanglang'],
     capitals:{
-      cao:'chenliu', lv:'puyang', liu:'xiaopei', sun:'lujiang', yuan:'ye',
-      dong:'changan', liubiao:'xiangyang', liuzhang:'chengdu', mateng:'wuwei', gongsun:'beiping',
-      zhanglu:'hanzhong', yuanshu:'shouchun', taoqian:'xiapi', liuyao:'jianye', gongsundu:'xiangping',
-      liudai:'xuchang', kongrong:'beihai', shixie:'jiaozhi'
+      cao:'chenliu', lv:'puyang', liu:'xiaopei', sun:'lujiang', yuan:'nanpi', dong:'changan',
+      liubiao:'xiangyang', liuzhang:'chengdu', mateng:'wuwei', gongsun:'beiping',
+      zhanglu:'hanzhong', yuanshu:'runan', taoqian:'xiapi', liuyao:'jianye',
+      gongsundu:'xiangping', kongrong:'beihai', zhangyang:'jinyang', yanbaihu:'wu', wanglang:'kuaiji'
     },
     territory:{
-      cao:['chenliu'],
-      lv:['puyang'],
-      liu:['xiaopei'],
-      sun:['lujiang','chaisang'],
-      yuan:['ye','nanpi','pingyuan','jinyang'],
-      dong:['changan','anding','tianshui'],
-      liubiao:['xiangyang','jiangling','jiangxia','changsha'],
-      liuzhang:['chengdu','zitong','jiangzhou','yunnan','yongchang'],
-      mateng:['wuwei'],
+      yuan:['nanpi','ye','pingyuan'],
       gongsun:['beiping','ji'],
-      zhanglu:['hanzhong'],
-      yuanshu:['shouchun','runan'],
-      taoqian:['xiapi','guangling','langya'],
+      yuanshu:['runan','shouchun'],
+      dong:['changan','anding'],
+      lv:['puyang'],
+      mateng:['wuwei','tianshui'],
+      cao:['chenliu'],
+      zhangyang:['jinyang'],
+      liubiao:['xiangyang','jiangxia','jiangling'],
       liuyao:['jianye'],
-      gongsundu:['xiangping'],
-      liudai:['xuchang'],
+      liu:['xiaopei'],
       kongrong:['beihai'],
-      shixie:['jiaozhi','nanhai']
-    },
-    factionOverrides:{ taishici:'kongrong', zhangliao:'lv' },
-    lordOverrides:{ sun:'sunce' },
-    factionLabelOverrides:{ sun:'孙策·孙吴' }
-  },
-  { id:'200', year:200, name:'官渡之战',
-    desc:'曹操迎天子于许都，势力渐强。袁绍集河北之众南下，与曹操决战官渡。刘备据徐州，刘表坐守荆襄。',
-    factions:['liu','cao','sun','yuan','liubiao','liuzhang','mateng','zhanglu','gongsundu','shixie'],
-    capitals:{
-      liu:'xiapi', cao:'xuchang', sun:'jianye', yuan:'ye',
-      liubiao:'xiangyang', liuzhang:'chengdu', mateng:'wuwei',
-      zhanglu:'hanzhong', gongsundu:'xiangping', shixie:'jiaozhi'
-    },
-    territory:{
-      liu:['xiaopei','xiapi','guangling','langya'],
-      cao:['chenliu','xuchang','runan','puyang','luoyang','shouchun','wan'],
-      sun:['jianye','wu','kuaiji','chaisang','lujiang','luling','jianan'],
-      yuan:['ye','nanpi','pingyuan','jinyang','ji','beiping','beihai'],
-      liubiao:['xiangyang','jiangling','jiangxia','changsha','wuling','lingling','guiyang'],
-      liuzhang:['chengdu','zitong','jiangzhou','yunnan','yongchang'],
-      mateng:['wuwei','anding','tianshui'],
-      zhanglu:['hanzhong'],
       gongsundu:['xiangping'],
-      shixie:['jiaozhi','nanhai']
+      liuzhang:['chengdu','zitong','jiangzhou'],
+      taoqian:['xiapi'],
+      yanbaihu:['wu'],
+      wanglang:['kuaiji'],
+      zhanglu:['hanzhong'],
+      sun:['lujiang']
     },
     factionOverrides:{
-      zhaoyun:'liu'
+      wanglang:'wanglang', zhangyang:'zhangyang', taishici:'liuyao', zhangliao:'lv'
     },
-    lordOverrides:{ sun:'sunce' },
-    factionLabelOverrides:{ sun:'孙策·孙吴' }
+    lordOverrides:{ sun:'sunce', dong:'lijue', zhangyang:'zhangyang', yanbaihu:'yanbaihu_lord', wanglang:'wanglang' },
+    factionLabelOverrides:{ sun:'孙策·孙吴', dong:'李傕·关中' }
   },
-  { id:'207', year:207, name:'三顾茅庐',
-    desc:'曹操统一北方，挥师南下在即。刘备寄居新野，三顾茅庐请诸葛亮出山。荆南四郡已从刘表势力中独立。',
-    factions:['cao','sun','liu','liubiao','mateng','liuzhang','zhanglu','gongsundu','jinxuan','hanxuan','liudu','zhaofan','shixie'],
+  // 200年1月 官渡之战
+  { id:'200', year:200, startMonth:1, name:'官渡之战',
+    desc:'袁绍坐拥河北，曹操据中原，两大势力即将在官渡决战。孙策雄踞江东，刘备暂居徐州。',
+    factions:['liu','cao','sun','yuan','liubiao','liuzhang','mateng','zhanglu','gongsundu','zhangxiu'],
     capitals:{
-      cao:'xuchang', sun:'jianye', liu:'xinye',
-      liubiao:'xiangyang', mateng:'wuwei', liuzhang:'chengdu',
-      zhanglu:'hanzhong', gongsundu:'xiangping',
-      jinxuan:'wuling', hanxuan:'changsha', liudu:'lingling', zhaofan:'guiyang',
-      shixie:'jiaozhi'
+      liu:'xiapi', cao:'xuchang', sun:'jianye', yuan:'ye', liubiao:'xiangyang',
+      liuzhang:'chengdu', mateng:'wuwei', zhanglu:'hanzhong', gongsundu:'xiangping', zhangxiu:'wan'
     },
     territory:{
-      cao:['ye','nanpi','pingyuan','jinyang','ji','beiping','beihai',
-           'chenliu','puyang','xuchang','runan','xiaopei','xiapi','shouchun','wan',
-           'luoyang','changan','anding','tianshui','guangling','langya'],
-      sun:['jianye','wu','kuaiji','chaisang','lujiang','luling','jianan'],
+      liu:['xiapi','xiaopei'],
+      cao:['chenliu','puyang','xuchang','luoyang','changan'],
+      sun:['jianye','lujiang','wu','kuaiji','chaisang'],
+      yuan:['nanpi','beiping','ji','ye','pingyuan','jinyang','beihai'],
+      liubiao:['xiangyang','jiangxia','jiangling'],
+      liuzhang:['chengdu','zitong','jiangzhou'],
+      mateng:['wuwei','tianshui','anding'],
+      zhanglu:['hanzhong'],
+      gongsundu:['xiangping'],
+      zhangxiu:['wan']
+    },
+    factionOverrides:{ zhaoyun:'liu', jiaxu:'zhangxiu' },
+    lordOverrides:{ sun:'sunce', zhangxiu:'zhangxiu_lord' },
+    factionLabelOverrides:{ sun:'孙策·孙吴' }
+  },
+  // 207年9月 三顾茅庐
+  { id:'207', year:207, startMonth:9, name:'三顾茅庐',
+    desc:'曹操基本统一北方，刘备暂居新野，刘表坐镇荆州，刘璋守益州，荆南四郡各自为政。',
+    factions:['cao','sun','liu','liubiao','mateng','liuzhang','zhanglu','gongsundu','jinxuan','hanxuan','liudu','zhaofan'],
+    capitals:{
+      cao:'xuchang', sun:'jianye', liu:'xinye', liubiao:'xiangyang', mateng:'wuwei',
+      liuzhang:'chengdu', zhanglu:'hanzhong', gongsundu:'xiangping',
+      jinxuan:'wuling', hanxuan:'changsha', liudu:'lingling', zhaofan:'guiyang'
+    },
+    territory:{
+      cao:['nanpi','beiping','ji','ye','pingyuan','beihai','chenliu','puyang','xiapi','xiaopei','runan','shouchun','xuchang','luoyang','changan','wan'],
+      sun:['jianye','lujiang','wu','kuaiji','chaisang'],
       liu:['xinye'],
-      liubiao:['xiangyang','jiangling','jiangxia'],
-      mateng:['wuwei'],
-      liuzhang:['chengdu','zitong','jiangzhou','yunnan','yongchang'],
+      liubiao:['xiangyang','jiangxia','jiangling'],
+      mateng:['wuwei','tianshui','anding'],
+      liuzhang:['chengdu','zitong','jiangzhou'],
       zhanglu:['hanzhong'],
       gongsundu:['xiangping'],
       jinxuan:['wuling'],
       hanxuan:['changsha'],
       liudu:['lingling'],
-      zhaofan:['guiyang'],
-      shixie:['jiaozhi','nanhai']
+      zhaofan:['guiyang']
     },
     factionOverrides:{
       zhuge:'liu', xushu:'liu', pangtong:'liu', zhaoyun:'liu',
-      huangzhong:'hanxuan', weiyan:'hanxuan'
+      huangzhong:'hanxuan', weiyan:'hanxuan', gongsunkang_lord:'gongsundu'
     },
-    lordOverrides:{ gongsundu:'gongsunkang_lord' }
+    lordOverrides:{ sun:'sunquan', liu:'liubei', gongsundu:'gongsunkang_lord' }
   },
-  { id:'208', year:208, name:'赤壁之战',
-    desc:'曹操挥师南下，刘琮束手。孙权、刘备联手，与曹操隔江对峙于赤壁。马腾、刘璋、张鲁各据一方。',
-    factions:['liu','cao','sun','liuzhang','mateng','zhanglu','gongsundu','shixie'],
+  // 208年10月 赤壁之战：采用《三国志11》赤壁开战前的势力城市分布。
+  { id:'208', year:208, startMonth:10, name:'赤壁之战',
+    desc:'刘表已灭，曹操推进至江陵，刘备退守江夏。孙权与刘备结盟，荆南四郡暂与曹操结盟，赤壁大战一触即发。',
+    factions:['cao','sun','mateng','gongsundu','liuzhang','liu','zhanglu','jinxuan','hanxuan','liudu','zhaofan'],
     capitals:{
-      liu:'jiangxia', cao:'xuchang', sun:'jianye',
-      liuzhang:'chengdu', mateng:'wuwei', zhanglu:'hanzhong', gongsundu:'xiangping',
-      shixie:'jiaozhi'
+      cao:'xuchang', sun:'jianye', mateng:'wuwei', gongsundu:'xiangping',
+      liuzhang:'chengdu', liu:'jiangxia', zhanglu:'hanzhong',
+      jinxuan:'wuling', hanxuan:'changsha', liudu:'lingling', zhaofan:'guiyang'
     },
     territory:{
-      liu:['jiangxia','jiangling','changsha','wuling','lingling','guiyang'],
-      cao:['xuchang','chenliu','runan','puyang','luoyang','xiaopei','xiapi','shouchun','wan','xiangyang','xinye',
-           'ye','nanpi','pingyuan','jinyang','ji','beiping','beihai',
-           'changan','guangling','langya'],
-      sun:['jianye','wu','kuaiji','chaisang','lujiang','luling','jianan'],
-      liuzhang:['chengdu','zitong','jiangzhou','yunnan','yongchang'],
-      mateng:['wuwei','anding','tianshui'],
+      cao:['nanpi','beiping','ji','ye','pingyuan','beihai','chenliu','puyang','xiapi','xiaopei','runan','shouchun','xuchang','luoyang','changan','wan','xiangyang','jiangling','xinye'],
+      sun:['jianye','lujiang','wu','kuaiji','chaisang'],
+      mateng:['wuwei','tianshui','anding'],
+      gongsundu:['xiangping'],
+      liuzhang:['chengdu','zitong','jiangzhou'],
+      liu:['jiangxia'],
       zhanglu:['hanzhong'],
-      gongsundu:['xiangping'],
-      shixie:['jiaozhi','nanhai']
+      jinxuan:['wuling'],
+      hanxuan:['changsha'],
+      liudu:['lingling'],
+      zhaofan:['guiyang']
     },
     factionOverrides:{
-      zhuge:'liu', xushu:'cao', pangtong:'liu', zhaoyun:'liu',
-      huangzhong:'liu', weiyan:'liu'
+      liubei:'liu',guanyu:'liu',zhangfei:'liu',zhuge:'liu',zhaoyun:'liu',
+      xushu:'cao',pangtong:'sun',huangzhong:'liu',weiyan:'liu',
+      liuzhang_lord:'liuzhang',machao:'mateng',gongsunkang_lord:'gongsundu'
     },
-    initialRelations:{ 'liu-sun':{ status:'ally', truceLeft:0 } },
-    lordOverrides:{ gongsundu:'gongsunkang_lord' }
+    lordOverrides:{
+      cao:'caocao',sun:'sunquan',mateng:'mateng_lord',gongsundu:'gongsunkang_lord',
+      liuzhang:'liuzhang_lord',liu:'liubei',zhanglu:'zhanglu_lord',
+      jinxuan:'jinxuan_lord',hanxuan:'hanxuan_lord',liudu:'liudu_lord',zhaofan:'zhaofan_lord'
+    },
+    factionLabelOverrides:{cao:'曹操·曹魏',sun:'孙权·孙吴',liu:'刘备·蜀汉',gongsundu:'公孙康·辽东'},
+    initialRelations:{
+      'liu-sun':{status:'ally',truceLeft:0},
+      'cao-jinxuan':{status:'ally',truceLeft:0},
+      'cao-hanxuan':{status:'ally',truceLeft:0},
+      'cao-liudu':{status:'ally',truceLeft:0},
+      'cao-zhaofan':{status:'ally',truceLeft:0}
+    }
   },
-  { id:'211', year:211, name:'刘备入蜀',
-    desc:'赤壁之战后，刘备得荆南之地，受刘璋之邀入蜀拒张鲁，暗藏图蜀之志。马超起兵反曹，天下三分之势渐显。',
-    factions:['cao','sun','liu','liuzhang','mateng','gongsundu','zhanglu','shixie'],
-    capitals:{
-      cao:'xuchang', sun:'jianye', liu:'jiangling',
-      liuzhang:'chengdu', mateng:'tianshui', gongsundu:'xiangping', zhanglu:'hanzhong',
-      shixie:'jiaozhi'
-    },
+  // 211年7月 刘备入蜀
+  { id:'211', year:211, startMonth:7, name:'刘备入蜀',
+    desc:'刘备取得荆州南部，受刘璋之邀入蜀；马超起兵反曹，天下三分的格局逐渐形成。',
+    factions:['cao','sun','liu','mateng','liuzhang','zhanglu','gongsundu'],
+    capitals:{ cao:'xuchang', sun:'jianye', liu:'jiangling', mateng:'changan', liuzhang:'chengdu', zhanglu:'hanzhong', gongsundu:'xiangping' },
     territory:{
-      cao:['chenliu','puyang','xuchang','runan','xiaopei','xiapi','shouchun','wan','xinye','xiangyang',
-           'ye','nanpi','pingyuan','jinyang','ji','beiping','beihai','luoyang','changan','guangling','langya'],
-      sun:['jianye','wu','kuaiji','chaisang','lujiang','luling','jianan'],
-      liu:['jiangling','jiangxia','changsha','wuling','lingling','guiyang'],
-      liuzhang:['chengdu','zitong','jiangzhou','yunnan','yongchang'],
-      mateng:['tianshui','anding','wuwei'],
+      cao:['nanpi','beiping','ji','ye','pingyuan','beihai','chenliu','puyang','xiapi','xiaopei','runan','shouchun','xuchang','luoyang','wan','xiangyang','xinye'],
+      sun:['jianye','lujiang','wu','kuaiji','chaisang'],
+      mateng:['changan','wuwei','tianshui','anding'],
+      liu:['jiangling','jiangxia','changsha','guiyang','lingling','wuling'],
       gongsundu:['xiangping'],
-      zhanglu:['hanzhong'],
-      shixie:['jiaozhi','nanhai']
+      liuzhang:['chengdu','zitong','jiangzhou'],
+      zhanglu:['hanzhong']
     },
     factionOverrides:{
       zhuge:'liu', xushu:'cao', pangtong:'liu', zhaoyun:'liu',
-      machao:'liu', huangzhong:'liu', weiyan:'liu', fazheng:'liu'
+      machao:'mateng', huangzhong:'liu', weiyan:'liu', fazheng:'liu', gongsungong:'gongsundu'
     },
-    lordOverrides:{ gongsundu:'gongsunkang_lord' }
+    lordOverrides:{ sun:'sunquan', mateng:'machao', gongsundu:'gongsungong' },
+    factionLabelOverrides:{ mateng:'马超·西凉' }
   },
-  { id:'225', year:225, name:'南蛮征战',
-    desc:'曹丕篡汉称帝，天下三分。诸葛亮辅佐刘禅北伐在即，先南征孟获以安后方。',
-    factions:['cao','sun','liu','menghuo','gongsundu','shixie'],
-    capitals:{
-      cao:'xuchang', sun:'jianye', liu:'chengdu',
-      menghuo:'yunnan', gongsundu:'xiangping', shixie:'jiaozhi'
-    },
+  // 225年7月 南蛮征伐
+  { id:'225', year:225, startMonth:7, name:'南蛮征伐',
+    desc:'曹丕称帝，刘禅继位。诸葛亮为安定后方南征孟获，魏、吴、蜀三国鼎立。',
+    factions:['cao','sun','liu','menghuo','gongsundu'],
+    capitals:{ cao:'xuchang', sun:'jianye', liu:'chengdu', menghuo:'yunnan', gongsundu:'xiangping' },
     territory:{
-      cao:['ye','nanpi','pingyuan','jinyang','ji','beiping','beihai',
-           'chenliu','puyang','xuchang','runan','xiaopei','xiapi','shouchun','wan',
-           'luoyang','changan','anding','tianshui','wuwei',
-           'xiangyang','xinye','jiangling','guangling','langya','shangyong'],
-      sun:['jianye','wu','kuaiji','chaisang','lujiang','luling','jianan',
-           'jiangxia','changsha','wuling','lingling','guiyang'],
-      liu:['chengdu','zitong','jiangzhou','yongan','hanzhong'],
-      menghuo:['yunnan','jianning','yongchang'],
-      gongsundu:['xiangping'],
-      shixie:['jiaozhi','nanhai']
+      cao:['nanpi','beiping','ji','ye','pingyuan','beihai','chenliu','puyang','xiapi','xiaopei','runan','shouchun','xuchang','luoyang','wan','xiangyang','xinye','shangyong','changan','tianshui','anding'],
+      sun:['jianye','lujiang','wu','kuaiji','chaisang','jiangling','jiangxia','changsha','lingling','wuling'],
+      liu:['chengdu','zitong','jiangzhou','hanzhong','yongan'],
+      menghuo:['yunnan','jianning'],
+      gongsundu:['xiangping']
     },
     factionOverrides:{
       zhuge:'liu', xushu:'cao', pangtong:'liu', zhaoyun:'liu',
-      machao:'liu', huangzhong:'liu', weiyan:'liu', fazheng:'liu', jiangwei:'liu'
+      machao:'liu', huangzhong:'liu', weiyan:'liu', fazheng:'liu', jiangwei:'liu', gongsungong:'gongsundu'
     },
-    lordOverrides:{ cao:'caopi', liu:'liushan', gongsundu:'gongsungong' },
+    lordOverrides:{ cao:'caopi', liu:'liushan', sun:'sunquan', gongsundu:'gongsungong' },
     factionLabelOverrides:{ cao:'曹丕·曹魏', liu:'刘禅·蜀汉' }
   }
 ];
@@ -1275,7 +1284,8 @@ const FACTION_LORDS = {
   kongrong: 'kongrong_lord', kongzhou: 'kongzhou_lord',
   jinxuan: 'jinxuan_lord', hanxuan: 'hanxuan_lord',
   liudu: 'liudu_lord', zhaofan: 'zhaofan_lord', menghuo: 'menghuo_lord',
-  shixie: 'shixie_lord'
+  shixie: 'shixie_lord', liuyan:'liuyan_lord', zhangyang:'zhangyang',
+  yanbaihu:'yanbaihu_lord', wanglang:'wanglang', zhangxiu:'zhangxiu_lord'
 };
 const RECRUIT_MIN_POP = 5000;
 const RECRUIT_BASE_PCT = 0.05;
@@ -2694,6 +2704,7 @@ function updateCityPopup(){
 
   const fInfo=FACTIONS[sel.owner]||FACTIONS.neutral;
   const label = sel.owner==='neutral' ? '中立据点' : getFactionLabel(sel.owner);
+  const parentCityName=sel.kind==='pass'&&sel.parent?(getCityById(sel.parent)?.name||'未登记'):'';
   const gensHere=getCityGenerals(sel.id);
   const defBonus=Math.round(getDefenseBonus(sel)*100);
   const isLordCity = sel.owner!=='neutral' && getLordCityId(sel.owner)===sel.id;
@@ -2703,6 +2714,7 @@ function updateCityPopup(){
     <div class="cp-title">${isLordCity?'👑 ':''}${sel.name} ${sel.isCapital?'[主城]':''}</div>
     <div class="cp-row"><span>势力</span><span style="color:${fInfo.badge};">${label}</span></div>
     <div class="cp-row"><span>州郡</span><span>${sel.province||'—'}</span></div>
+    ${parentCityName?`<div class="cp-row"><span>隶属城池</span><span>${parentCityName}</span></div>`:''}
     <div class="cp-row"><span>地形</span><span>${TERRAIN_LABELS[sel.terrain]} (防+${defBonus}%)</span></div>
     <div class="cp-row"><span>兵力</span><span>⚔${fmtTroops(sel.infantry)} 🐴${fmtTroops(sel.cavalry)} 🏹${fmtTroops(sel.archer)}</span></div>
     <div class="cp-row"><span>总兵力</span><span>${fmtTroops(sel.troops)} / ${fmtTroops(sel.maxTroops)}</span></div>
@@ -2726,6 +2738,7 @@ function updateHoverCard(){
 
   let html=`<div class="hc-title">${isLordCity?'👑 ':''}${hovered.name}${hovered.isCapital?' [主城]':''} · ${TERRAIN_LABELS[hovered.terrain]}</div>`;
   html+=`<div class="hc-row"><span>势力：</span><span style="color:${fInfo.badge};">${label}</span></div>`;
+  if(hovered.kind==='pass'&&hovered.parent){const pc=getCityById(hovered.parent);html+=`<div class="hc-row"><span>隶属城池：</span><span>${pc?pc.name:'未登记'}</span></div>`;}
   html+=`<div class="hc-row"><span>兵力：</span><span>⚔${fmtTroops(hovered.infantry)} 🐴${fmtTroops(hovered.cavalry)} 🏹${fmtTroops(hovered.archer)} (总${fmtTroops(hovered.troops)})</span></div>`;
   html+=`<div class="hc-row"><span>人口：</span><span>${fmtTroops(hovered.population)} / ${fmtTroops(hovered.maxPopulation)}</span></div>`;
   if(hovered.wallMax) html+=`<div class="hc-row"><span>城防：</span><span>${Math.floor(hovered.wall)} / ${hovered.wallMax}</span></div>`;
@@ -3051,6 +3064,7 @@ function updateUI(){
         </div>
         <div class="city-info-line"><span>势力：</span><span style="color:${fInfo.badge};">${label}</span></div>
         <div class="city-info-line"><span>州郡：</span><span>${sel.province||'—'}</span></div>
+        ${sel.kind==='pass'&&sel.parent?`<div class="city-info-line"><span>隶属城池：</span><span>${getCityById(sel.parent)?.name||'未登记'}</span></div>`:''}
         <div class="city-info-line"><span>地形：</span><span>${TERRAIN_LABELS[sel.terrain]}</span></div>
         <div class="city-info-line"><span>防御加成：</span><span style="color:#7dd3fc;">+${defBonusPct}%${isLordCity?' +12%':''} (战力 ${fmtTroops(getEffectiveDefenseTroops(sel))})</span></div>
         <div class="city-info-line"><span>人口：</span><span style="color:#93c5fd;"><span id="selPopNum">0</span> / <span id="selMaxPopNum">0</span></span></div>
@@ -3401,7 +3415,106 @@ showStartModal();
 requestAnimationFrame(loop);
 </script>
 <script>
-/* ===== 水墨古卷地图补丁（第1+2步）：整段粘贴到主 <script> 之后、</body> 之前 ===== */
+/* ===== 水墨古卷地图补丁（第1+2步）：整段粘贴到主 <script> 之后、
+<script id="v133-eight-scenarios-and-pass-affiliation">
+/* V1.3.3：恢复第八个赤壁剧本，并令关隘继承其隶属城池的势力归属。 */
+(function(){
+  'use strict';
+  const byId=id=>CITIES_DB.find(c=>c.id===id);
+  const passIds=new Set(CITIES_DB.filter(c=>c.kind==='pass').map(c=>c.id));
+
+  // 每个剧本中：关隘的归属由其 parent（隶属城池）决定，而非在剧本中零散指定。
+  // 例如潼关 parent=长安；184年长安属何进，故潼关也属何进。
+  function normalizePassOwnership(sc){
+    if(!sc || !sc.territory) return;
+    const source={};
+    for(const [f,ids] of Object.entries(sc.territory)) source[f]=[...new Set(ids||[])];
+    const sourceOwner={}, explicitPassOwner={};
+    for(const f of (sc.factions||[])){
+      for(const id of source[f]||[]){
+        if(passIds.has(id)){ if(explicitPassOwner[id]===undefined) explicitPassOwner[id]=f; }
+        else if(sourceOwner[id]===undefined) sourceOwner[id]=f;
+      }
+    }
+    const memo=new Map();
+    function ownerAt(id,seen=new Set()){
+      if(!id) return 'neutral';
+      if(memo.has(id)) return memo.get(id);
+      if(seen.has(id)) return 'neutral';
+      seen.add(id);
+      const node=byId(id);
+      if(!node) return 'neutral';
+      if(node.kind!=='pass'){
+        const own=sourceOwner[id]||'neutral';
+        memo.set(id,own); return own;
+      }
+      const parentOwner=node.parent?ownerAt(node.parent,seen):'neutral';
+      // 若隶属城在该剧本没有明确势力，保留剧本原有的关隘指定，避免边境关隘凭空中立。
+      const own=parentOwner!=='neutral'?parentOwner:(explicitPassOwner[id]||'neutral');
+      memo.set(id,own); return own;
+    }
+    // 清除各势力原先手动添加的关隘，再按 parent 城池重新分配，避免重复归属。
+    for(const f of Object.keys(source)) source[f]=source[f].filter(id=>!passIds.has(id));
+    for(const c of CITIES_DB){
+      if(c.kind!=='pass') continue;
+      const parentOwner=c.parent?ownerAt(c.parent):'neutral';
+      const owner=parentOwner!=='neutral'?parentOwner:(explicitPassOwner[c.id]||'neutral');
+      if(owner!=='neutral' && sc.factions.includes(owner)){
+        if(!source[owner]) source[owner]=[];
+        source[owner].push(c.id);
+      }
+    }
+    for(const f of Object.keys(source)) source[f]=[...new Set(source[f])];
+    sc.territory=source;
+  }
+
+  SCENARIOS.forEach(normalizePassOwnership);
+
+  // 扩展原自检：核对所有剧本关隘与其隶属城池的势力颜色/归属一致。
+  window.auditPassOwnershipV133=function(){
+    return SCENARIOS.map(sc=>{
+      const owners={};
+      for(const f of sc.factions||[]) for(const id of sc.territory[f]||[]) owners[id]=f;
+      const mismatches=[];
+      for(const c of CITIES_DB){
+        if(c.kind!=='pass'||!c.parent) continue;
+        const parent=byId(c.parent); if(!parent) {mismatches.push({pass:c.id,parent:c.parent,error:'missing-parent'});continue;}
+        let p=parent,guard=new Set();
+        while(p && p.kind==='pass' && p.parent && !guard.has(p.id)){guard.add(p.id);p=byId(p.parent);}
+        const expected=p?(owners[p.id]||'neutral'):'neutral';
+        const actual=owners[c.id]||'neutral';
+        if(actual!==expected)mismatches.push({pass:c.id,parent:c.parent,expected,actual});
+      }
+      return {id:sc.id,name:sc.name,passCount:CITIES_DB.filter(c=>c.kind==='pass').length,mismatches};
+    });
+  };
+
+  // 八剧本及赤壁城池归属快速检查。
+  window.auditS11ScenariosV133=function(){
+    const red=SCENARIOS.find(s=>String(s.id)==='208');
+    const expected=red?{
+      cao:['nanpi','beiping','ji','ye','pingyuan','beihai','chenliu','puyang','xiapi','xiaopei','runan','shouchun','xuchang','luoyang','changan','wan','xiangyang','jiangling','xinye'],
+      sun:['jianye','lujiang','wu','kuaiji','chaisang'],mateng:['wuwei','tianshui','anding'],
+      gongsundu:['xiangping'],liuzhang:['chengdu','zitong','jiangzhou'],liu:['jiangxia'],
+      zhanglu:['hanzhong'],jinxuan:['wuling'],hanxuan:['changsha'],liudu:['lingling'],zhaofan:['guiyang']
+    }:{};
+    const errors=[];
+    if(!red) errors.push('missing-208-red-cliffs');
+    if(red){
+      for(const [f,ids] of Object.entries(expected))for(const id of ids){
+        const owners=Object.entries(red.territory).filter(([,list])=>list.includes(id)).map(([owner])=>owner);
+        if(owners.length!==1||owners[0]!==f)errors.push({city:id,expected:f,actual:owners});
+      }
+      for(const f of red.factions)if(!red.territory[f]?.includes(red.capitals[f]))errors.push({capital:f,city:red.capitals[f]});
+    }
+    return {scenarioCount:SCENARIOS.length,scenarioIds:SCENARIOS.map(s=>s.id),redCliffs:red?{year:red.year,startMonth:red.startMonth,factions:red.factions,errors}:null,errors};
+  };
+  document.title='霸业沙盘 V1.3.4 · 八剧本与关隘归属优化';
+  window.PHASE5_VERSION='V1.3.4';
+})();
+</script>
+
+<script id="restored-world-map-renderer-v134">
 (function(){
 const S = 1.7;                       // 仅用于图标/山形等尺寸缩放
 const LON0=73, LAT0=58, LON1=150, LAT1=15, KX=105, KY=122;   // V1.0：扩展至西域、蒙古、朝鲜、日本与海南
@@ -4476,7 +4589,7 @@ resetCamera();
 (function(){
 const T=20;                                   // 每回合折算的经济"秒数"（调大=每月产出更多）
 const SEASON=m=>m<=3?'春':m<=6?'夏':m<=9?'秋':'冬';
-function turnDate(){ const i=(state.turn||1)-1; return {y:state.scenario.year+Math.floor(i/12), m:i%12+1}; }
+function turnDate(turn=state.turn){ const i=Math.max(0,(turn||1)-1), base=((state.scenario&&state.scenario.startMonth)||1)-1+i; return {y:(state.scenario?state.scenario.year:184)+Math.floor(base/12), m:base%12+1}; }
 function dateText(){ const d=turnDate(); return `${d.y}年${d.m}月·${SEASON(d.m)} 第${state.turn}回合`; }
 
 function monthlyEconomy(){
@@ -4586,7 +4699,7 @@ function riot(c){
   if(c.owner===P()) addLog(`【${c.name}】民怨沸腾，发生民变，损失兵力！`,'gold');
 }
 window.p2Monthly=function(){
-  const mo=(state.turn-1)%12+1; let harv=0;
+  const mo=turnDate().m; let harv=0;
   if(mo===7||mo===10){
     const rate=mo===7?0.05:0.10;
     for(const c of state.cities) if(c.owner!=='neutral'){
@@ -4923,6 +5036,9 @@ const META=`刘备,L8,161,223,ji
 孙策,W8,175,200,wu
 孙坚,W9,155,192,wu
 董卓,L7,140,192,tianshui
+刘焉,L7,151,194,ji
+严白虎,L5,160,196,wu
+张绣,L7,157,207,wan
 李儒,S7,150,192,luoyang
 华雄,W7,160,191,tianshui
 郭汜,W5,150,197,wuwei
@@ -5098,7 +5214,6 @@ const NEWG=`夏侯尚,cao,W6,170,225,xiaopei
 满宠,cao,P6,170,242,puyang,196
 李典,cao,W6,174,209,puyang,190
 乐进,cao,W7,160,218,ye,190
-张绣,-,W6,160,207,wuwei
 文钦,cao,W5,175,258,xiaopei,200
 王双,cao,W6,180,229,tianshui,215
 钟繇,cao,P8,151,230,xuchang,197
@@ -5394,7 +5509,7 @@ const wildAt=id=>state.generals.filter(g=>g.status==='wild'&&g.cityId===id);
 const mineAt=id=>getCityGenerals(id).filter(g=>g.faction===P());
 function joinF(g,f){ g.faction=f; g.status='idle'; g.found=true; }
 const isLordId=id=>state.scenario.factions.some(f=>getCurrentLordId(f)===id);
-function curYear(){ return state.scenario.year+Math.floor((state.turn-1)/12); }
+function curYear(){ return turnDate().y; }
 function lordOf(f){ return getGeneralById(getCurrentLordId(f)); }
 
 // 按剧本年份重新布置全部武将：未出生/已故不出场；到出仕年且势力存在则仕官；否则在野于故乡
@@ -5432,7 +5547,7 @@ function handleCaptured(c,prev,now){
 }
 
 window.p4Monthly=function(){
-  const sc=state.scenario, mo=(state.turn-1)%12+1, Y=curYear();
+  const sc=state.scenario, mo=turnDate().m, Y=curYear();
   for(const c of state.cities){ if(c._o!==undefined&&c._o!==c.owner&&c._o!=='neutral') handleCaptured(c,c._o,c.owner); c._o=c.owner; }
   // 病逝
   for(const g of state.generals){
@@ -5621,7 +5736,7 @@ const TR={
   xianbei:{camps:['xb_tanhan','xb_east'],lord:'轲比能',sc:ALLSC,gens:[]},
   xiongnu:{camps:['xn_meiji','xn_xihe'],lord:'呼厨泉',sc:['184','190','194','200','207','208','211'],gens:['於夫罗']},
   wuhuan:{camps:['wh_bailang','wh_liaoxi'],lord:'蹋顿',sc:['184','190','194','200','207'],gens:['丘力居','难楼']},
-  shanyue:{camps:['shanyue_1'],lord:'祖郎',sc:['190','194','200','207','208','211','225'],gens:['严白虎']}
+  shanyue:{camps:['shanyue_1'],lord:'祖郎',sc:['190','194','200','207','211','225'],gens:[]}
 };
 const gid=n=>{ const g=ALL_GENERALS.find(x=>x.name===n); return g&&g.id; };
 for(const f in TR){
@@ -5658,7 +5773,7 @@ window.runAI=function(dt){
   tribeRaids();
 };
 function tribeRaids(){
-  const mo=(state.turn-1)%12+1, autumn=mo>=8&&mo<=11;
+  const mo=turnDate().m, autumn=mo>=8&&mo<=11;
   for(const f of state.scenario.factions){
     if(!isTribe(f)) continue;
     for(const c of state.cities.filter(x=>x.owner===f&&x.kind==='tribe')){
@@ -5845,7 +5960,7 @@ function fillGenFilter(pick){
   sel.innerHTML=h; sel.value=pick||(state.spectator?'all':'mine');
 }
 function renderGens(){
-  const Y=state.scenario.year+Math.floor((state.turn-1)/12), q=$('genQ').value.trim(), fac=$('genFac').value, dead=$('genDead').checked;
+  const Y=curYear(), q=$('genQ').value.trim(), fac=$('genFac').value, dead=$('genDead').checked;
   let L=state.generals.filter(g=>{
     if(!g.st||(g.status==='dead'&&!dead)) return false;
     if(g.status==='wild'&&!g.found&&!state.spectator) return false;
@@ -5870,7 +5985,7 @@ $('btnGenerals').addEventListener('click',()=>openGenerals());
 function renderFacs(){
   const st=facStats(), rows=Object.values(st).filter(a=>a.f!=='observer').sort((a,b)=>b.cities-a.cities||b.troops-a.troops);
   const relTxt=f=>{ if(state.spectator||f===P()) return f===P()?'我方':'—'; const r=getRelation(P(),f); return r.status==='ally'?'同盟':r.status==='truce'?'停战':'交战'; };
-  $('facSum').textContent=`${state.scenario.year+Math.floor((state.turn-1)/12)}年${(state.turn-1)%12+1}月　点击势力查看其武将；「定位」跳到其主城`;
+  const d=turnDate(); $('facSum').textContent=`${d.y}年${d.m}月　点击势力查看其武将；「定位」跳到其主城`;
   $('facBody').innerHTML=rows.map(a=>{
     const f=a.f, lord=getGeneralById(getCurrentLordId(f)), cap=state.cities.find(c=>c.owner===f&&c.isCapital)||state.cities.find(c=>c.owner===f);
     return `<tr data-f="${f}"><td><span class="dot" style="display:inline-block;background:${FACTIONS[f].color};color:${FACTIONS[f].color};margin-right:5px"></span>${getFactionLabel(f)}${f===P()?'（你）':''}</td><td>${lord?lord.name:'—'}</td><td class="n">${a.cities}</td><td class="n">${a.nodes}</td><td class="n">${a.gens}</td><td class="n">${fmtTroops(a.troops)}</td><td class="n">${f===P()||state.spectator?fmtTroops(state.food[f]||0):'?'}</td><td class="n">${Math.round(state.morale[f]||0)}</td><td class="n">${relTxt(f)}</td><td>${cap?`<button data-loc="${cap.id}" style="padding:2px 8px;font-size:11px">定位</button>`:''}</td></tr>`;
@@ -6149,7 +6264,7 @@ let currentPanel='saves';
 
 function gameDate(turn=state.turn){
   if(!state.scenario) return '未开始';
-  const i=Math.max(0,(turn||1)-1), y=state.scenario.year+Math.floor(i/12), m=i%12+1;
+  const d=turnDate(turn), y=d.y, m=d.m;
   return `${y}年${String(m).padStart(2,'0')}月`;
 }
 function categoryOf(t){
@@ -9203,6 +9318,7 @@ body.panel-open .phase5-scrim{display:block}
   .zoom-bar{gap:2px!important;padding:3px!important}
   .zoom-bar button{font-size:10px!important;padding:4px 6px!important}
 }
+@media(max-width:900px){#phase5MusicBtn,#phase5MusicVolBtn{font-size:10px!important;padding:4px 6px!important}}
 @media(prefers-reduced-motion:reduce){#phase5GuideProgress>i,.phase5-scrim,aside{transition:none!important}}
 </style>
 <div class="phase5-scrim" id="phase5PanelScrim" aria-hidden="true"></div>
@@ -9226,6 +9342,10 @@ const safeSet=(k,v)=>{try{localStorage.setItem(KEY+k,String(v));}catch(e){}}
 // ---- Sound effects: small synthesized cues; no downloads, music files or network requests. ----
 let audioCtx=null;
 let soundOn=safeGet('sound','1')!=='0';
+let musicOn=safeGet('music','1')!=='0';
+let musicVolumeIndex=Math.max(0,Math.min(2,parseInt(safeGet('musicVol','1'),10)||0));
+const MUSIC_LEVELS=[0.34,0.55,0.76];
+let bgmTimer=null, bgmStep=0;
 let lastSoundAt=0;
 function unlockAudio(){
   const AC=window.AudioContext||window.webkitAudioContext;
@@ -9249,12 +9369,52 @@ function playSound(kind='click'){
   else if(kind==='alert'){tone(260,.16,.05,'square');tone(196,.23,.04,'triangle',.13);}
   else {tone(430,.045,.018,'sine');}
 }
+// 原创古风五声音阶氛围循环：由 Web Audio 即时合成，不下载或播放第三方曲目。
+function musicNote(freq,when,duration,level=1,wave='triangle'){
+  const ac=unlockAudio(); if(!ac||!musicOn) return;
+  const osc=ac.createOscillator(), gain=ac.createGain(), filter=ac.createBiquadFilter();
+  osc.type=wave; osc.frequency.setValueAtTime(freq,when);
+  filter.type='lowpass'; filter.frequency.setValueAtTime(1700,when);
+  const peak=Math.max(.0005,.026*MUSIC_LEVELS[musicVolumeIndex]*level);
+  gain.gain.setValueAtTime(.0001,when);
+  gain.gain.exponentialRampToValueAtTime(peak,when+.045);
+  gain.gain.exponentialRampToValueAtTime(peak*.46,when+Math.min(.22,duration*.55));
+  gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
+  osc.connect(filter); filter.connect(gain); gain.connect(ac.destination);
+  osc.start(when); osc.stop(when+duration+.025);
+}
+const BGM_SCALE=[392,440,523.25,587.33,659.25,783.99,659.25,587.33,523.25,440,392,329.63,392,523.25,587.33,440];
+function bgmBeat(){
+  if(!musicOn||!audioCtx) return;
+  const t=audioCtx.currentTime+.035, i=bgmStep++%BGM_SCALE.length;
+  const f=BGM_SCALE[i];
+  musicNote(f,t,.52,1,'triangle');
+  if(i%4===0) musicNote([130.81,146.83,110,130.81][Math.floor(i/4)%4],t,.88,.58,'sine');
+  if(i%8===4) musicNote(f*2,t+.10,.34,.25,'sine');
+}
+function startBgm(){
+  if(!musicOn||bgmTimer) return;
+  const ac=unlockAudio(); if(!ac) return;
+  bgmStep=0; bgmBeat(); bgmTimer=window.setInterval(bgmBeat,680);
+}
+function stopBgm(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}}
+function playOpeningTheme(){
+  if(!musicOn) return;
+  const ac=unlockAudio(); if(!ac) return;
+  const t=ac.currentTime+.06;
+  [392,523.25,659.25,783.99,659.25,523.25].forEach((f,i)=>musicNote(f,t+i*.22,.34,1.22,'triangle'));
+  musicNote(98,t+.02,1.25,.72,'sine');
+}
 window.phase5PlaySound=playSound;
 function addSoundButton(){
   const controls=document.querySelector('.controls');if(!controls||$('phase5SoundBtn'))return;
   const b=document.createElement('button');b.id='phase5SoundBtn';b.type='button';b.textContent=soundOn?'音效：开':'音效：关';b.title='开关游戏音效';
   b.addEventListener('click',()=>{soundOn=!soundOn;safeSet('sound',soundOn?'1':'0');b.textContent=soundOn?'音效：开':'音效：关';if(soundOn)playSound('confirm');});
   controls.appendChild(b);
+  const mb=document.createElement('button');mb.id='phase5MusicBtn';mb.type='button';mb.textContent=musicOn?'音乐：开':'音乐：关';mb.title='开关游戏背景音乐';
+  mb.addEventListener('click',()=>{musicOn=!musicOn;safeSet('music',musicOn?'1':'0');mb.textContent=musicOn?'音乐：开':'音乐：关';if(musicOn){unlockAudio();if(state.scenario&&!state.openingActive)startBgm();}else stopBgm();});controls.appendChild(mb);
+  const vb=document.createElement('button');vb.id='phase5MusicVolBtn';vb.type='button';const volText=()=>['低','中','高'][musicVolumeIndex];vb.textContent='音乐音量：'+volText();vb.title='循环切换背景音乐音量';
+  vb.addEventListener('click',()=>{musicVolumeIndex=(musicVolumeIndex+1)%3;safeSet('musicVol',musicVolumeIndex);vb.textContent='音乐音量：'+volText();});controls.appendChild(vb);
   const guide=document.createElement('button');guide.id='phase5GuideBtn';guide.type='button';guide.textContent='新手引导';guide.addEventListener('click',()=>showGuide(false));controls.appendChild(guide);
 }
 addSoundButton();
@@ -9324,6 +9484,7 @@ if(actions&&!$('phase5StartGuideBtn')){
 // After the first campaign's opening title is dismissed, show an optional-once tutorial.
 const openingBtn=$('btnStartCampaign');
 if(openingBtn)openingBtn.addEventListener('click',()=>{
+  if(musicOn){unlockAudio();playOpeningTheme();window.setTimeout(startBgm,1550);}
   if(safeGet('guideSeen')!=='1'&&safeGet('guidePrompted')!=='1')setTimeout(()=>{if(state.scenario&&!state.openingActive)showGuide(true);},900);
 });
 
@@ -9347,11 +9508,18 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{if(typeof resize
 window.addEventListener('resize',()=>{if(window.innerWidth>900)closePanel();});
 
 // Version marker and diagnostics. Game-save schema remains compatible with V1.2.7.
-window.PHASE5_VERSION='V1.3.0';
+window.PHASE5_VERSION='V1.3.1';
+window.auditScenariosV131=function(){
+  const cityIds=new Set(CITIES_DB.map(c=>c.id));
+  return SCENARIOS.map(sc=>{const owners={},missing=[],overlap=[];for(const f of sc.factions){for(const id of (sc.territory[f]||[])){if(!cityIds.has(id))missing.push(id);if(owners[id])overlap.push(id);owners[id]=f;}}return {id:sc.id,name:sc.name,year:sc.year,startMonth:sc.startMonth,factions:sc.factions.length,assignedCities:Object.keys(owners).length,missingCities:[...new Set(missing)],overlapCities:[...new Set(overlap)],capitalErrors:sc.factions.filter(f=>!sc.territory[f]||!sc.territory[f].includes(sc.capitals[f]))};});
+};
 window.auditPhase5=function(){
   return {
     version:window.PHASE5_VERSION,
     soundEnabled:soundOn,
+    musicEnabled:musicOn,
+    musicVolume:['low','medium','high'][musicVolumeIndex],
+    bgmPlaying:!!bgmTimer,
     audioSupported:!!(window.AudioContext||window.webkitAudioContext),
     guideSteps:steps.length,
     guideCompleted:safeGet('guideSeen')==='1',
@@ -9361,6 +9529,229 @@ window.auditPhase5=function(){
   };
 };
 })();
+</script>
+
+<script id="v132-s11-final-scenarios">
+/* V1.3.2: Seven S11 historical starts. Only city/faction/general placement is adopted;
+   BSC troop, population, food and economy values remain unchanged. */
+(function(){
+  // The earlier P1 calendar helper lived inside its IIFE; expose it for the separate save/history module.
+  window.turnDate=function(turn=state.turn){
+    const i=Math.max(0,(turn||1)-1);
+    const start=((state.scenario&&state.scenario.startMonth)||1)-1;
+    const base=start+i;
+    return {y:(state.scenario?state.scenario.year:184)+Math.floor(base/12),m:base%12+1};
+  };
+  const byId=id=>SCENARIOS.find(s=>String(s.id)===String(id));
+  const hasCity=id=>CITIES_DB.some(c=>c.id===id);
+  const cleanIds=ids=>[...new Set(ids)].filter(hasCity);
+  const setScenario=(id,core,extra,capitalMap,lords={},labels={},officers={})=>{
+    const sc=byId(id); if(!sc)return;
+    const territory={},capitals={};
+    const maps={...core};
+    for(const [f,ids] of Object.entries(extra)) maps[f]=[...(maps[f]||[]),...ids];
+    for(const [f,ids] of Object.entries(maps)){
+      const valid=cleanIds(ids);
+      if(valid.length){territory[f]=valid;capitals[f]=capitalMap[f]&&valid.includes(capitalMap[f])?capitalMap[f]:valid[0];}
+    }
+    sc.factions=Object.keys(territory);
+    sc.territory=territory;
+    sc.capitals=capitals;
+    sc.lordOverrides={...(sc.lordOverrides||{}),...lords};
+    sc.factionLabelOverrides={...(sc.factionLabelOverrides||{}),...labels};
+    sc.factionOverrides={...(sc.factionOverrides||{}),...officers};
+  };
+  const passes={
+    liuyu:['juyong','gubeikou','shanggu','zijingguan','daomaguan'],
+    liuyan:['juyong','gubeikou','shanggu','zijingguan','daomaguan'],
+    gongsun:['lulong','xifengkou','shanhaiguan'],
+    zhangyang:['datong','yanmen','yunzhong','wuyuan','shangdang','pingyang','xihe','jingxing','huguan','feihu'],
+    ding:['datong','yanmen','yunzhong','wuyuan','shangdang','pingyang','xihe','jingxing','huguan','feihu'],
+    dong:['hangu','sishui','hulao','tongguan','wuguan','huanyuan','dasan','xiaoguan','chencang'],
+    hejin:['hangu','sishui','huanyuan'],
+    cao:['hangu','sishui','hulao','tongguan','wuguan','huanyuan','dasan','chencang'],
+    yuan:['datong','yanmen','yunzhong','wuyuan','shangdang','pingyang','xihe','jingxing','huguan','feihu','juyong','gubeikou','shanggu','zijingguan','daomaguan'],
+    liubiao:['wuguan'],
+    mateng:['jincheng','zhangye','jiuquan','dunhuang','yumen','yangguan']
+  };
+  const tribes={
+    wuhuan:['liucheng','wh_bailang','wh_liaoxi','wuhuan_north_camp'],
+    xianbei:['xb_tanhan','xb_east','xianbei_north_camp'],
+    qiang:['qiang_huangzhong','qiang_xihai','qiang_longxi'],
+    xiongnu:['xn_meiji','xn_xihe'],
+    shanyue:['shanyue_1'],
+    goguryeo:['jian'],
+    baekje:['hanyang'],
+    silla:['gyeongju'],
+    gaya:['busan']
+  };
+  const extraFor=(factions,passOwners)=>{
+    const x={};
+    for(const [f,ids] of Object.entries(passOwners)) if(factions.includes(f)) x[f]=[...(x[f]||[]),...ids];
+    for(const [f,ids] of Object.entries(tribes)) if(factions.includes(f)) x[f]=[...(x[f]||[]),...ids];
+    return x;
+  };
+
+  // 184-01 黄巾之乱 — eight S11 core factions.
+  setScenario('184',{
+    jiao:['pingyuan','nanpi','xiaopei','puyang','xuchang','wan'],
+    hejin:['luoyang','changan','chenliu','ye'],
+    sun:['xiapi'], liuyan:['ji'], gongsun:['beiping'], ding:['jinyang'],
+    dong:['tianshui'], mateng:['wuwei']
+  },extraFor(['liuyan','gongsun','ding','hejin','mateng','wuhuan','xianbei','qiang','xiongnu','goguryeo','baekje','silla','gaya'],{
+    liuyan:passes.liuyan,gongsun:passes.gongsun,ding:passes.ding,hejin:passes.hejin,mateng:passes.mateng
+  }),{
+    jiao:'pingyuan',hejin:'luoyang',sun:'xiapi',liuyan:'ji',gongsun:'beiping',ding:'jinyang',dong:'tianshui',mateng:'wuwei'
+  },{sun:'sunjian',liuyan:'liuyan_lord'},{sun:'孙坚·孙吴'},
+  {liubei:'liuyan',guanyu:'liuyan',zhangfei:'liuyan'});
+  // At this date Cao Cao and Yuan Shao are still attached to the Han court / He Jin's camp.
+  const s184=byId('184');
+  for(const g of (ALL_GENERALS||[])) if((g.faction==='cao'||g.faction==='yuan')&&!s184.factionOverrides[g.id])s184.factionOverrides[g.id]='hejin';
+
+  // 190-01 反董卓联合 — 19 S11 factions.
+  setScenario('190',{
+    dong:['luoyang','changan','anding','tianshui'],liuyu:['ji'],yuan:['nanpi'],yuanshu:['wan'],hanfu:['ye'],
+    gongsun:['beiping'],zhangyang:['jinyang'],mateng:['wuwei'],liudai:['puyang'],
+    liubiao:['xiangyang','jiangxia'],kongzhou:['runan'],kongrong:['beihai'],taoqian:['xiaopei','xiapi'],
+    sun:['changsha'],liuyan:['chengdu','zitong','jiangzhou'],gongsundu:['xiangping'],cao:['chenliu'],
+    zhanglu:['hanzhong'],liu:['pingyuan']
+  },extraFor(['dong','liuyu','gongsun','zhangyang','mateng','wuhuan','xianbei','qiang','xiongnu','shanyue','goguryeo','baekje','silla','gaya'],{
+    dong:passes.dong,liuyu:passes.liuyu,gongsun:passes.gongsun,zhangyang:passes.zhangyang,mateng:passes.mateng
+  }),{
+    dong:'luoyang',liuyu:'ji',yuan:'nanpi',yuanshu:'wan',hanfu:'ye',gongsun:'beiping',zhangyang:'jinyang',
+    mateng:'wuwei',liudai:'puyang',liubiao:'xiangyang',kongzhou:'runan',kongrong:'beihai',taoqian:'xiapi',
+    sun:'changsha',liuyan:'chengdu',gongsundu:'xiangping',cao:'chenliu',zhanglu:'hanzhong',liu:'pingyuan'
+  },{sun:'sunjian',liuyan:'liuyan_lord',zhangyang:'zhangyang'},{sun:'孙坚·孙吴'},
+  {liuzhang_lord:'liuyan'});
+  for(const g of (ALL_GENERALS||[])) if(g.faction==='liuzhang'&&!byId('190').factionOverrides[g.id])byId('190').factionOverrides[g.id]='liuyan';
+
+  // 194-06 群雄割据 — Li Jue, Sun Ce, Yan Baihu and Wang Lang become distinct factions.
+  setScenario('194',{
+    yuan:['nanpi','ye','pingyuan'],gongsun:['beiping','ji'],yuanshu:['runan','shouchun'],dong:['changan','anding'],
+    lv:['puyang'],mateng:['wuwei','tianshui'],cao:['chenliu'],zhangyang:['jinyang'],
+    liubiao:['xiangyang','jiangxia','jiangling'],liuyao:['jianye'],liu:['xiaopei'],kongrong:['beihai'],
+    gongsundu:['xiangping'],liuzhang:['chengdu','zitong','jiangzhou'],taoqian:['xiapi'],
+    yanbaihu:['wu'],wanglang:['kuaiji'],zhanglu:['hanzhong'],sun:['lujiang']
+  },extraFor(['gongsun','zhangyang','dong','mateng','wuhuan','xianbei','qiang','xiongnu','shanyue','goguryeo','baekje','silla','gaya'],{
+    gongsun:passes.gongsun,zhangyang:passes.zhangyang,dong:passes.dong,mateng:passes.mateng
+  }),{
+    yuan:'nanpi',gongsun:'beiping',yuanshu:'runan',dong:'changan',lv:'puyang',mateng:'wuwei',cao:'chenliu',
+    zhangyang:'jinyang',liubiao:'xiangyang',liuyao:'jianye',liu:'xiaopei',kongrong:'beihai',gongsundu:'xiangping',
+    liuzhang:'chengdu',taoqian:'xiapi',yanbaihu:'wu',wanglang:'kuaiji',zhanglu:'hanzhong',sun:'lujiang'
+  },{dong:'lijue',sun:'sunce',yanbaihu:'yanbaihu_lord',wanglang:'wanglang'},
+  {sun:'孙策·孙吴'},{taishici:'liuyao',zhangliao:'lv'});
+
+  // 200-01 官渡之战.
+  setScenario('200',{
+    yuan:['nanpi','beiping','ji','ye','pingyuan','jinyang','beihai'],
+    cao:['chenliu','puyang','xuchang','luoyang','changan'],
+    sun:['jianye','lujiang','wu','kuaiji','chaisang'],mateng:['wuwei','tianshui','anding'],
+    liubiao:['xiangyang','jiangxia','jiangling'],liu:['xiapi','xiaopei'],gongsundu:['xiangping'],
+    zhangxiu:['wan'],liuzhang:['chengdu','zitong','jiangzhou'],zhanglu:['hanzhong']
+  },extraFor(['yuan','cao','mateng','wuhuan','xianbei','qiang','xiongnu','shanyue','goguryeo','baekje','silla','gaya'],{
+    yuan:passes.yuan,cao:passes.cao,mateng:passes.mateng
+  }),{
+    yuan:'ye',cao:'xuchang',sun:'jianye',mateng:'wuwei',liubiao:'xiangyang',liu:'xiapi',
+    gongsundu:'xiangping',zhangxiu:'wan',liuzhang:'chengdu',zhanglu:'hanzhong'
+  },{sun:'sunce',zhangxiu:'zhangxiu_lord'},{sun:'孙策·孙吴'},{jiaxu:'zhangxiu'});
+
+  // 207-09 三顾之礼（界面沿用“三顾茅庐”）.
+  setScenario('207',{
+    cao:['nanpi','beiping','ji','ye','pingyuan','beihai','chenliu','puyang','xiapi','xiaopei','runan','shouchun','xuchang','luoyang','changan','wan'],
+    sun:['jianye','lujiang','wu','kuaiji','chaisang'],liu:['xinye'],
+    liubiao:['xiangyang','jiangxia','jiangling'],mateng:['wuwei','tianshui','anding'],
+    gongsundu:['xiangping'],liuzhang:['chengdu','zitong','jiangzhou'],zhanglu:['hanzhong'],
+    jinxuan:['wuling'],hanxuan:['changsha'],liudu:['lingling'],zhaofan:['guiyang']
+  },extraFor(['cao','mateng','wuhuan','xianbei','qiang','xiongnu','shanyue','goguryeo','baekje','silla','gaya'],{
+    cao:passes.cao,mateng:passes.mateng
+  }),{
+    cao:'xuchang',sun:'jianye',liu:'xinye',liubiao:'xiangyang',mateng:'wuwei',gongsundu:'xiangping',
+    liuzhang:'chengdu',zhanglu:'hanzhong',jinxuan:'wuling',hanxuan:'changsha',liudu:'lingling',zhaofan:'guiyang'
+  },{sun:'sunquan',gongsundu:'gongsunkang_lord'},{sun:'孙权·孙吴'},
+  {zhuge:'liu',xushu:'liu',pangtong:'liu',zhaoyun:'liu',huangzhong:'hanxuan',weiyan:'hanxuan',gongsunkang_lord:'gongsundu'});
+
+  // 211-07 刘备入蜀.
+  setScenario('211',{
+    cao:['nanpi','beiping','ji','ye','pingyuan','beihai','chenliu','puyang','xiapi','xiaopei','runan','shouchun','xuchang','luoyang','wan','xiangyang','xinye'],
+    sun:['jianye','lujiang','wu','kuaiji','chaisang'],mateng:['changan','wuwei','tianshui','anding'],
+    liu:['jiangling','jiangxia','changsha','guiyang','lingling','wuling'],gongsundu:['xiangping'],
+    liuzhang:['chengdu','zitong','jiangzhou'],zhanglu:['hanzhong']
+  },extraFor(['cao','mateng','wuhuan','xianbei','qiang','xiongnu','shanyue','goguryeo','baekje','silla','gaya'],{
+    cao:passes.cao,mateng:passes.mateng
+  }),{
+    cao:'xuchang',sun:'jianye',mateng:'changan',liu:'jiangling',gongsundu:'xiangping',liuzhang:'chengdu',zhanglu:'hanzhong'
+  },{sun:'sunquan',mateng:'machao',gongsundu:'gongsungong'},{sun:'孙权·孙吴',mateng:'马超·西凉'},
+  {machao:'mateng',zhuge:'liu',xushu:'cao',pangtong:'liu',zhaoyun:'liu',huangzhong:'liu',weiyan:'liu',fazheng:'liu',gongsungong:'gongsundu'});
+
+  // 225-07 南蛮征伐.
+  setScenario('225',{
+    cao:['nanpi','beiping','ji','ye','pingyuan','beihai','chenliu','puyang','xiapi','xiaopei','runan','shouchun','xuchang','luoyang','wan','xiangyang','xinye','shangyong','changan','tianshui','anding'],
+    sun:['jianye','lujiang','wu','kuaiji','chaisang','jiangling','jiangxia','changsha','lingling','wuling'],
+    liu:['chengdu','zitong','jiangzhou','hanzhong','yongan'],menghuo:['yunnan','jianning'],gongsundu:['xiangping']
+  },extraFor(['cao','wuhuan','xianbei','qiang','shanyue','goguryeo','baekje','silla','gaya'],{
+    cao:passes.cao
+  }),{
+    cao:'xuchang',sun:'jianye',liu:'chengdu',menghuo:'yunnan',gongsundu:'xiangping'
+  },{cao:'caopi',liu:'liushan',sun:'sunquan',gongsundu:'gongsungong'},
+  {cao:'曹丕·曹魏',liu:'刘禅·蜀汉',sun:'孙权·孙吴'},
+  {zhuge:'liu',xushu:'cao',pangtong:'liu',zhaoyun:'liu',machao:'liu',huangzhong:'liu',weiyan:'liu',fazheng:'liu',jiangwei:'liu',gongsungong:'gongsundu'});
+
+  // Show S11 city starts separately from our extra frontier passes in the faction picker.
+  const originalSelectScenario=window.selectScenario;
+  if(typeof originalSelectScenario==='function') window.selectScenario=function(sc){
+    originalSelectScenario(sc);
+    document.querySelectorAll('.faction-card').forEach(card=>{
+      const f=card.dataset.faction, ids=sc.territory[f]||[];
+      const cityCount=ids.filter(id=>CITIES_DB.find(c=>c.id===id)?.kind!=='pass').length;
+      const passCount=ids.filter(id=>CITIES_DB.find(c=>c.id===id)?.kind==='pass').length;
+      const lordId=(sc.lordOverrides&&sc.lordOverrides[f])||FACTION_LORDS[f];
+      const lord=ALL_GENERALS.find(g=>g.id===lordId);
+      const line=card.querySelector('.fc-lord');
+      if(line) line.textContent=`君主：${lord?lord.name:'—'} · ${cityCount}城${passCount?` · ${passCount}关`:''}`;
+    });
+  };
+
+  // Align all start dates with the S11 historical scenario calendar.
+  const months={'184':1,'190':1,'194':6,'200':1,'207':9,'211':7,'225':7};
+  for(const [id,m] of Object.entries(months)){const sc=byId(id);if(sc){sc.startMonth=m;}}
+
+  // Fix title and version markers; the actual starting resource values remain BSC-generated.
+  document.title='霸业沙盘 V1.3.2 · 三国志11剧本与原创音乐';
+  window.PHASE5_VERSION='V1.3.2';
+
+  // Audit the expected S11 core city-to-faction assignments (neighbors/outposts are separate).
+  const expected={
+    '184':{jiao:['pingyuan','nanpi','xiaopei','puyang','xuchang','wan'],hejin:['luoyang','changan','chenliu','ye'],sun:['xiapi'],liuyan:['ji'],gongsun:['beiping'],ding:['jinyang'],dong:['tianshui'],mateng:['wuwei']},
+    '190':{dong:['luoyang','changan','anding','tianshui'],liuyu:['ji'],yuan:['nanpi'],yuanshu:['wan'],hanfu:['ye'],gongsun:['beiping'],zhangyang:['jinyang'],mateng:['wuwei'],liudai:['puyang'],liubiao:['xiangyang','jiangxia'],kongzhou:['runan'],kongrong:['beihai'],taoqian:['xiaopei','xiapi'],sun:['changsha'],liuyan:['chengdu','zitong','jiangzhou'],gongsundu:['xiangping'],cao:['chenliu'],zhanglu:['hanzhong'],liu:['pingyuan']},
+    '194':{yuan:['nanpi','ye','pingyuan'],gongsun:['beiping','ji'],yuanshu:['runan','shouchun'],dong:['changan','anding'],lv:['puyang'],mateng:['wuwei','tianshui'],cao:['chenliu'],zhangyang:['jinyang'],liubiao:['xiangyang','jiangxia','jiangling'],liuyao:['jianye'],liu:['xiaopei'],kongrong:['beihai'],gongsundu:['xiangping'],liuzhang:['chengdu','zitong','jiangzhou'],taoqian:['xiapi'],yanbaihu:['wu'],wanglang:['kuaiji'],zhanglu:['hanzhong'],sun:['lujiang']},
+    '200':{yuan:['nanpi','beiping','ji','ye','pingyuan','jinyang','beihai'],cao:['chenliu','puyang','xuchang','luoyang','changan'],sun:['jianye','lujiang','wu','kuaiji','chaisang'],mateng:['wuwei','tianshui','anding'],liubiao:['xiangyang','jiangxia','jiangling'],liu:['xiapi','xiaopei'],gongsundu:['xiangping'],zhangxiu:['wan'],liuzhang:['chengdu','zitong','jiangzhou'],zhanglu:['hanzhong']},
+    '207':{cao:['nanpi','beiping','ji','ye','pingyuan','beihai','chenliu','puyang','xiapi','xiaopei','runan','shouchun','xuchang','luoyang','changan','wan'],sun:['jianye','lujiang','wu','kuaiji','chaisang'],liu:['xinye'],liubiao:['xiangyang','jiangxia','jiangling'],mateng:['wuwei','tianshui','anding'],gongsundu:['xiangping'],liuzhang:['chengdu','zitong','jiangzhou'],zhanglu:['hanzhong'],jinxuan:['wuling'],hanxuan:['changsha'],liudu:['lingling'],zhaofan:['guiyang']},
+    '211':{cao:['nanpi','beiping','ji','ye','pingyuan','beihai','chenliu','puyang','xiapi','xiaopei','runan','shouchun','xuchang','luoyang','wan','xiangyang','xinye'],sun:['jianye','lujiang','wu','kuaiji','chaisang'],mateng:['changan','wuwei','tianshui','anding'],liu:['jiangling','jiangxia','changsha','guiyang','lingling','wuling'],gongsundu:['xiangping'],liuzhang:['chengdu','zitong','jiangzhou'],zhanglu:['hanzhong']},
+    '225':{cao:['nanpi','beiping','ji','ye','pingyuan','beihai','chenliu','puyang','xiapi','xiaopei','runan','shouchun','xuchang','luoyang','wan','xiangyang','xinye','shangyong','changan','tianshui','anding'],sun:['jianye','lujiang','wu','kuaiji','chaisang','jiangling','jiangxia','changsha','lingling','wuling'],liu:['chengdu','zitong','jiangzhou','hanzhong','yongan'],menghuo:['yunnan','jianning'],gongsundu:['xiangping']}
+  };
+  window.auditS11StartsV132=function(){
+    return Object.entries(expected).map(([id,mapping])=>{
+      const sc=byId(id), errors=[], seen={};
+      for(const [f,ids] of Object.entries(mapping)) for(const city of ids){
+        if(!hasCity(city)) errors.push({type:'missing-map-city',city,expected:f});
+        const owners=Object.entries(sc.territory).filter(([,arr])=>arr.includes(city)).map(([owner])=>owner);
+        if(owners.length!==1||owners[0]!==f)errors.push({type:'owner',city,expected:f,actual:owners});
+      }
+      const capErrors=sc.factions.filter(f=>!sc.territory[f]?.length||!sc.territory[f].includes(sc.capitals[f]));
+      const unknown=Object.entries(sc.territory).flatMap(([f,ids])=>ids.filter(id=>!hasCity(id)).map(id=>({f,id})));
+      return {id,name:sc.name,year:sc.year,startMonth:sc.startMonth,coreFactionCount:Object.keys(mapping).length,
+        coreCityCount:Object.values(mapping).reduce((n,a)=>n+a.length,0),errors,capErrors,unknown};
+    });
+  };
+  // Backward-compatible names for quick browser-console checks.
+  window.auditScenariosV131=window.auditS11StartsV132;
+})();
+</script>
+
+<script id="v134-final-version-marker">
+  document.title='霸业沙盘 V1.3.4 · 启动显示修复';
+  window.PHASE5_VERSION='V1.3.4';
+  window.GAME_VERSION='V1.3.4';
 </script>
 
 </body>
